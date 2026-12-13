@@ -1,0 +1,5 @@
+/.lake/
+/tmp/
+__pycache__/
+/sources/cache/
+/output/*.zip

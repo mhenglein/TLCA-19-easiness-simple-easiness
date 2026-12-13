@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Typeset the three mathematical notes with Pandoc and cached Tectonic."""
+from pathlib import Path
+import os
+import re
+import subprocess
+
+root = Path(__file__).resolve().parents[1]
+tmp = root / "tmp" / "pdfs"
+out = root / "output" / "pdf"
+tmp.mkdir(parents=True, exist_ok=True)
+out.mkdir(parents=True, exist_ok=True)
+stem = "TLCA-19"
+parts = []
+for note in ["proof", "gain", "reconstruction"]:
+    md = (root / "paper" / (note + ".md")).read_text()
+    md = re.sub(r"\[([^\]]+)\]\((?!https?://)[^)]+\)", r"\1", md)
+    parts.append(md)
+body = "\n\n\\clearpage\n\n".join(parts)
+body += """
+
+## Verification record
+
+The local project uses Lean 4.33.1 with no package dependencies.
+The clean run checked 259 source declarations in 14 modules with empty axiom lists,
+then replayed the modules and their imports in Lean's kernel. Two internal reviewers
+checked mathematical and formal details. This is a local research note.
+
+Run `python3 scripts/check.py` for the clean replay and `python3 scripts/table.py`
+for the independent finite calculation. The source archive contains the definitions,
+the full proof scripts and the separate conditional product argument.
+"""
+
+env = dict(os.environ, TMPDIR=str(tmp))
+tex = subprocess.run(["pandoc", "-f", "markdown+tex_math_dollars+raw_tex", "-t", "latex",
+                      "--wrap=none", "--top-level-division=section"],
+                     input=body, text=True, capture_output=True, check=True, env=env).stdout
+preamble = r"""\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,calc,xcolor,hyperref,fancyhdr}
+\usepackage[no-math]{fontspec}
+\setmainfont{Georgia}
+\setsansfont{Helvetica Neue}
+\setmonofont[Scale=0.86]{Menlo}
+\definecolor{deep}{HTML}{142E47}
+\definecolor{teal}{HTML}{00675F}
+\hypersetup{pdftitle={TLCA 19. Easiness versus simple easiness},colorlinks=true,urlcolor=teal,linkcolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{deep}TLCA 19 \quad Easiness versus simple easiness}
+\fancyhead[R]{\small\sffamily\color{teal}13 December 2026}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setcounter{secnumdepth}{0}
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.1ex}{1.2ex}{\LARGE\sffamily\bfseries\color{deep}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-2.1ex}{0.9ex}{\large\sffamily\bfseries\color{deep}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{-1.5ex}{0.6ex}{\normalsize\sffamily\bfseries\color{teal}}}
+\makeatother
+\raggedbottom\clubpenalty=10000\widowpenalty=10000
+\begin{document}
+"""
+path = tmp / (stem + ".tex")
+path.write_text(preamble + tex + "\n\\end{document}\n")
+subprocess.run(["tectonic", "--only-cached", "--untrusted", "--keep-logs", path.name],
+               cwd=tmp, check=True, env=env)
+(out / (stem + ".pdf")).write_bytes(path.with_suffix(".pdf").read_bytes())

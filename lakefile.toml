@@ -1,0 +1,6 @@
+name = "easiness19"
+version = "0.1.0"
+defaultTargets = ["Easy19"]
+
+[[lean_lib]]
+name = "Easy19"

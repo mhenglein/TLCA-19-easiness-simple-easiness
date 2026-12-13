@@ -1,0 +1,13 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build input SHA-256 bf83ed79699a177125986c41a704b1889491bc18b3e37113b233bfa4df9773b9
+Clean source-only build: 14 modules
+Exact empty axiom sets: 259 source declarations
+  Easy19.separation []
+  Easy19.M_unsolvable []
+  Easy19.semantic_separation []
+  Easy19.Fresh.stronger []
+  Easy19.Comparison.outside_bound []
+  Easy19.Reconstruction.conditional []
+Replayed from imports: Easy19, Easy19.Comparison, Easy19.Congruence, Easy19.Filters, Easy19.Fixed, Easy19.Fresh, Easy19.Gain, Easy19.Observation, Easy19.Parallel, Easy19.Reconstruction, Easy19.Separation, Easy19.Syntax, Easy19.Test, Easy19.Types
+Fresh kernel replay: Easy19 and its imports
+PASS

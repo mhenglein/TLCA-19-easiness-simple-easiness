@@ -1,0 +1,18 @@
+PASS. Six printed rows agree with Lean. Both abstraction rows and the atom equation hold.
+Closure under all meets and arrows gives 14 different interpretations.
+Only the full set contains m. No such set C satisfies C ∩ a ⊆ b.
+Type interpretations in table order:
+  {z}
+  {d,z}
+  {f,z}
+  {o,z}
+  {v,z}
+  {d,f,z}
+  {d,o,z}
+  {d,v,z}
+  {o,v,z}
+  {d,o,f,z}
+  {d,f,v,z}
+  {d,o,v,z}
+  {d,o,f,v,z}
+  {d,o,f,m,v,z}
