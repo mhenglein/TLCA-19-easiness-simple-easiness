@@ -131,38 +131,63 @@ theorem lookup_eq {N} (h : ∀ i, Closed (N i)) (k i) (hi : i < k) :
       rw [(closed_number i).sub_eq] at b
       exact b.trans (ih t i (Nat.lt_of_succ_lt_succ hi))
 
-/-- Hold at every sufficiently long prefix. The prefix theories need not be nested. -/
-def eventual (H : Tm) (N : Nat → Tm) (p q : Tm) :=
-  ∃ k, ∀ j, k ≤ j → Theory H (lookup j N) p q
+/-- A single program can be chosen separately for each finite request. -/
+def Selects (P N : Nat → Tm) (k : Nat) (G : Tm) :=
+  Closed G ∧ ∀ i, i < k → Beta (app G (P i)) (N i)
 
-theorem congr (H N) : BetaCong (eventual H N) := by
+def Selectable (P : Nat → Tm) :=
+  (∀ i, Closed (P i)) ∧ ∀ N : Nat → Tm, (∀ i, Closed (N i)) →
+    ∀ k, ∃ G, Selects P N k G
+
+theorem Selects.cut {P N k l G} (h : Selects P N k G) (le : l ≤ k) :
+    Selects P N l G :=
+  ⟨h.1, fun i hi => h.2 i (Nat.lt_of_lt_of_le hi le)⟩
+
+/-- Quantify over every program solving some finite prefix. No choice of
+    one program per length and no nesting of the theories are needed. -/
+def eventual (H : Tm) (P N : Nat → Tm) (p q : Tm) :=
+  ∃ k, ∀ G, Selects P N k G → Theory H G p q
+
+theorem congr (H P N) : BetaCong (eventual H P N) := by
   constructor
   · exact fun t => ⟨0, fun _ _ => .refl t⟩
   · rintro _ _ ⟨k,e⟩
     exact ⟨k,fun j m => (e j m).symm⟩
   · rintro _ _ _ ⟨k,e⟩ ⟨l,f⟩
-    exact ⟨k + l,fun j m => .trans (e j (Nat.le_trans (Nat.le_add_right _ _) m))
-      (f j (Nat.le_trans (Nat.le_add_left _ _) m))⟩
+    exact ⟨k + l,fun j m => .trans (e j (m.cut (Nat.le_add_right _ _)))
+      (f j (m.cut (Nat.le_add_left _ _)))⟩
   · rintro _ _ _ _ ⟨k,e⟩ ⟨l,f⟩
-    exact ⟨k + l,fun j m => .app (e j (Nat.le_trans (Nat.le_add_right _ _) m))
-      (f j (Nat.le_trans (Nat.le_add_left _ _) m))⟩
+    exact ⟨k + l,fun j m => .app (e j (m.cut (Nat.le_add_right _ _)))
+      (f j (m.cut (Nat.le_add_left _ _)))⟩
   · rintro _ _ ⟨k,e⟩
     exact ⟨k,fun j m => .lam (e j m)⟩
   · exact fun t u => ⟨0,fun _ _ => .beta t u⟩
 
-/-- An elementary, constructive prefix proof of the easy-sequence construction. -/
-theorem indexed {H} (h : Easy H) : EasySequence (fun i => app H (number i)) := by
-  refine ⟨fun i => ⟨h.1, closed_number i⟩, ?_⟩
+theorem selection {P H} (s : Selectable P) (h : Easy H) :
+    EasySequence (fun i => app H (P i)) := by
+  refine ⟨fun i => ⟨h.1, s.1 i⟩, ?_⟩
   intro N n
-  refine ⟨eventual H N, True.intro, congr H N, ?_, ?_, ?_⟩
+  refine ⟨eventual H P N, True.intro, congr H P N, ?_, ?_, ?_⟩
   · rintro _ _ ⟨k,e⟩ σ
     exact ⟨k,fun j m => .subst σ (e j m)⟩
   · rintro ⟨k,e⟩
-    exact consistency_test.mp (h.2 _ (lookup_closed n k)) (e k (Nat.le_refl _))
+    obtain ⟨G,g⟩ := s.2 N n k
+    exact consistency_test.mp (h.2 _ g.1) (e G g)
   · intro i
     refine ⟨i+1, ?_⟩
-    intro j m
-    exact .trans (.app .extra (.refl _)) (Theory.lift (.refl I) (lookup_eq n j i m))
+    intro G g
+    exact .trans (.app .extra (.refl _)) (Theory.lift (.refl I) (g.2 i (Nat.lt_succ_self i)))
+
+theorem scott : Selectable number :=
+  ⟨closed_number, fun N n k => ⟨lookup k N, lookup_closed n k, lookup_eq n k⟩⟩
+
+theorem indexed {H} (h : Easy H) : EasySequence (fun i => app H (number i)) :=
+  selection scott h
+
+theorem general {P} (s : Selectable P) :
+    EasySequence (fun i => Family.code (P i)) ∧
+      ∀ i, ¬ SimpleEasy (Family.code (P i)) ∧ ¬ SimpleEasyCS (Family.code (P i)) :=
+  ⟨EasyIn.diagonal (selection s omega_easy), fun i => (Family.witness (s.1 i)).2⟩
 
 def E (i : Nat) := Family.code (number i)
 

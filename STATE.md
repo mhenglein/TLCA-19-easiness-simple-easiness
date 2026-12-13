@@ -1,5 +1,16 @@
 # Research state on 13 December 2026
 
+## Current checkpoint
+
+The first four extensions pass clean replay in 19 modules with 342 empty
+axiom lists. They cover the old-type invariant, general exactness obstruction,
+the five-value certificate minimum and arbitrary finitely selectable sequences.
+The paper and archive still describe the previous checkpoint.
+
+Next, prove simultaneous filter easiness and lead the paper with the infinite
+sequence. Publish editable, compilable LaTeX with its matching PDF on public
+GitHub main at each paper update. Verify the clean build and remote links.
+
 ## Verified directly
 
 Carraro and Salibra answered TLCA 19 in 2012. We verified two direct

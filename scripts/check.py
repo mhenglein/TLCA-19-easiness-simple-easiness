@@ -26,7 +26,10 @@ KEY = {
     "Family.separation", "Family.uniform_gain", "Family.beta_iff", "Family.run",
     "Family.common", "Family.transfer", "EasyIn.diagonal", "EasyIn.distinct",
     "Sequence.lookup_eq", "Sequence.congr", "Sequence.indexed", "Sequence.simultaneous",
-    "Sequence.distinct", "Sequence.separation", "Family.outside_bound",
+    "Test.top_of_absorbing", "Test.old_types", "Test.unary_old", "Test.original_old",
+    "exact_consequence", "Test.unary_request", "Test.original_request", "Test.request_example",
+    "Test.request_strict", "Test.five_necessary", "Test.five_attained", "Sequence.general",
+    "Sequence.selection", "Sequence.scott", "Sequence.distinct", "Sequence.separation", "Family.outside_bound",
     "Comparison.survives", "Family.uniform_outside", "Graph.orthogonal", "Graph.conditional",
 }
 
@@ -100,7 +103,8 @@ def main():
                 f"exact audit failed: {sorted(set(actual) ^ set(expected))[:20]}")
         print(f"Exact empty axiom sets: {len(names)} source declarations")
         for name in ("separation", "M_unsolvable", "semantic_separation", "Fresh.stronger",
-                     "Family.separation", "Family.beta_iff", "Family.uniform_gain", "Family.run",
+                     "Test.unary_old", "Test.unary_request", "Test.request_strict",
+                     "Test.five_necessary", "Sequence.general", "Family.separation", "Family.beta_iff", "Family.uniform_gain", "Family.run",
                      "Family.uniform_outside", "Sequence.separation", "Family.transfer",
                      "Graph.orthogonal", "Graph.conditional", "Comparison.outside_bound",
                      "Reconstruction.conditional"):
