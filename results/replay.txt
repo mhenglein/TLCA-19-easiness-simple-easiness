@@ -1,7 +1,7 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Build input SHA-256 2d77de2fc32c1a8fa44a71eb38bebc50e8422ca34a947a1f5a626582673ce660
-Clean source-only build: 27 modules
-Exact empty axiom sets: 486 source declarations
+Build input SHA-256 5c46340e4d71f151ea1a929780af754c1ff04df6888c32e0a63e63e9d866ba96
+Clean source-only build: 29 modules
+Exact empty axiom sets: 504 source declarations
   Easy19.Simultaneous.separation []
   Easy19.Simultaneous.semantic []
   Easy19.Simultaneous.both []
@@ -11,6 +11,11 @@ Exact empty axiom sets: 486 source declarations
   Easy19.Simultaneous.example_targets []
   Easy19.Simultaneous.original []
   Easy19.Simultaneous.family []
+  Easy19.Prior.continuous []
+  Easy19.Prior.read []
+  Easy19.Prior.assignments []
+  Easy19.Prior.consequence []
+  Easy19.Prior.sequence []
   Easy19.Registry.exact_omega []
   Easy19.Registry.realization []
   Easy19.Readout.number_tag []
@@ -37,6 +42,6 @@ Exact empty axiom sets: 486 source declarations
   Easy19.Graph.conditional []
   Easy19.Comparison.outside_bound []
   Easy19.Reconstruction.conditional []
-Replayed from imports: Easy19, Easy19.Assembly, Easy19.Codebook, Easy19.Comparison, Easy19.Congruence, Easy19.Family, Easy19.FilterLaws, Easy19.FilterSequence, Easy19.FilterTheory, Easy19.Filters, Easy19.Fixed, Easy19.Fresh, Easy19.Gain, Easy19.Graph, Easy19.Invariant, Easy19.Minimum, Easy19.Observation, Easy19.Parallel, Easy19.Readout, Easy19.Reconstruction, Easy19.Registry, Easy19.Separation, Easy19.Sequence, Easy19.Simultaneous, Easy19.Syntax, Easy19.Test, Easy19.Types
+Replayed from imports: Easy19, Easy19.Assembly, Easy19.Codebook, Easy19.Comparison, Easy19.Congruence, Easy19.Family, Easy19.FilterLaws, Easy19.FilterProblem, Easy19.FilterSequence, Easy19.FilterTheory, Easy19.Filters, Easy19.Fixed, Easy19.Fresh, Easy19.Gain, Easy19.Graph, Easy19.Invariant, Easy19.Minimum, Easy19.Observation, Easy19.Parallel, Easy19.Prior, Easy19.Readout, Easy19.Reconstruction, Easy19.Registry, Easy19.Separation, Easy19.Sequence, Easy19.Simultaneous, Easy19.Syntax, Easy19.Test, Easy19.Types
 Fresh kernel replay: Easy19 and its imports
 PASS

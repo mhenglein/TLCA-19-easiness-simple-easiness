@@ -20,7 +20,7 @@ at their original sites. Build and replay do not require the papers. The cache i
   Also checked the [workshop version](https://www.doc.ic.ac.uk/~svb/ITRS02/ENTCS/entcs75102.pdf#page=9).
 - Fabio Alessi, Mariangiola Dezani-Ciancaglini and Stefania Lusin,
   [*Intersection types and domain operators*](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/adl.pdf)
-  (ADL, TCS 316, 2004). Definitions 2, 8, 17, 18 and 20 and Theorems 19 and 22.
+  (ADL, TCS 316, 2004). Definitions 2, 8, 17, 18 and 20 and Theorems 6, 10, 19, 22 and 27.
 - Alberto Carraro and Antonino Salibra, [*Easy lambda-terms are not always simple*](https://www.numdam.org/item/10.1051/ita/2012005.pdf)
   (CS, RAIRO 46, 2012, 291–314, [DOI](https://doi.org/10.1051/ita/2012005)).
   Theorem 3.1 and Lemma 3.2, Definitions 3.6 and 3.8, Theorems 3.7 and 3.9,
@@ -112,18 +112,8 @@ the two arguments. These checks do not settle novelty.
 
 ## Simultaneous filter easiness
 
-[Alessi, Dezani-Ciancaglini and Lusin, Theorem 22](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/adl.pdf#page=14)
-is the relevant earlier realization method for simple easy terms. Definition 20
-uses persistence through conservative extensions and detection at a stage of
-a chain. [Alessi and Lusin](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf)
-give the fresh-atom method for $\Omega$. The direct construction here specializes
-to $\Omega$. Its condition is preservation under maps of single-entry
-presentations. It does not establish equivalence of these conditions or a
-formalization of the full ADL theorem.
-
-The filter tags use the same zero/successor distinction as the separate
-graph tests. The simultaneous assignment result uses the actual target
-typings in the final theory. Follow-up searches combined filter easiness,
-sequences, simultaneous assignments, simple easiness, intersection types
-and filter models. This check is not proof of novelty. Earlier general
-methods might also give the result after an appropriate specialization.
+The [literature review and derivation](simultaneous.md) explain why the
+assignment theorem follows from ADL Theorems 22 and 27. See also the
+[citation screen](citation-screen.tsv) and [conditional Lean proof](../Easy19/Prior.lean).
+The [direct proof](../Easy19/FilterSequence.lean) constructs a model independently.
+The same-family obstruction to simple easiness is a separate result.

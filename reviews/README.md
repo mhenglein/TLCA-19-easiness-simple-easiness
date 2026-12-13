@@ -112,10 +112,39 @@ on types independently of the script.
 
 The first independent rebuild used a different bold face from the same
 macOS font collection. Naming the Helvetica Neue faces explicitly fixed
-that variation. Two clean Tectonic builds then reproduced the published
+that variation. Two clean Tectonic builds then reproduced the earlier
 18-page PDF byte for byte on the same machine.
 
 The source archive contains all tracked files except itself. The checks
 compared every archived file and verified the hash of the Lean inputs against
 the kernel replay receipt. A separate checkout built the public library and
 imported the simultaneous theorem, both conventions and the individual witness.
+
+## Review of the literature deduction
+
+The mathematics reviewer independently checked the assignment argument.
+The one-arrow type in the ADL predicate works because the requested
+value is a constant function. The direct proof uses the original target
+and a second arrow with domain top. The reviewer checked the use of all
+proper markers, finite supports, and the distinction between a theorem
+about the common head and a theorem about each fixed point.
+
+The [comparison](../Easy19/Prior.lean) explicitly assumes the published
+realization result. Its mathematical translation remains reviewable.
+See [the literature review](../sources/simultaneous.md) for the claim limits.
+
+The Lean reviewer inspected the integrated module and the shared goal
+definitions. They confirmed that the comparison applies simple easiness
+only to the head, uses a single model for all indices, and transports
+both statements across the two atomic rules. The review identified the
+need to explain the translation of conservative unions and the source of
+the proper type in the external premise. The [translation note](../sources/simultaneous.md#translating-the-paper-input)
+now spells these out. The reviewer read the code. The main session ran
+the compiler and kernel checks.
+
+All five earlier Markdown sections were independently converted with
+Pandoc 3.11 using the former generator's options. Each converted section
+was present in full in the LaTeX before the change. The old paths now
+link to the paper, source and relevant Lean files. The table test reads
+LaTeX directly. The two clean paper builds agreed byte for byte on this
+machine. We inspected the 19 rendered pages and the new deduction on page 5.

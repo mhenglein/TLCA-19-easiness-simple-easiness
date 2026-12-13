@@ -38,6 +38,8 @@ KEY = {
     "Simultaneous.at_input", "Simultaneous.assignment", "Simultaneous.environment",
     "Simultaneous.separates_projections", "Simultaneous.semantic", "Simultaneous.both",
     "Simultaneous.sequence", "Simultaneous.separation", "Simultaneous.example_targets",
+    "Prior.ADL22Omega", "Prior.finite_typing", "Prior.continuous", "Prior.read",
+    "Prior.assignments", "Prior.consequence", "Prior.sequence",
     "Comparison.survives", "Family.uniform_outside", "Graph.orthogonal", "Graph.conditional",
 }
 
@@ -113,6 +115,7 @@ def main():
         for name in ("Simultaneous.separation", "Simultaneous.semantic", "Simultaneous.both",
                      "Simultaneous.separates_projections", "Simultaneous.assignment", "Simultaneous.environment",
                      "Simultaneous.example_targets", "Simultaneous.original", "Simultaneous.family",
+                     "Prior.continuous", "Prior.read", "Prior.assignments", "Prior.consequence", "Prior.sequence",
                      "Registry.exact_omega", "Registry.realization", "Readout.number_tag",
                      "FilterLaws.action", "FilterTheory.beta_cong", "FilterTheory.eqn_iff_inEnv",
                      "separation", "M_unsolvable", "semantic_separation", "Fresh.stronger",

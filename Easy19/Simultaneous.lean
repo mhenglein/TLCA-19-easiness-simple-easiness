@@ -1,19 +1,10 @@
 import Easy19.Assembly
-import Easy19.Readout
+import Easy19.FilterProblem
 
 namespace Easy19.Simultaneous
 open Ty Registry
 
 variable {A B : Type}
-
-theorem tag_map (f : A → B) (a : Ty A) (i) :
-    (Readout.tag a i).map f = Readout.tag (a.map f) i := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    change arr top (arr (arr ((Readout.tag a i).map f) (a.map f)) (a.map f)) =
-      arr top (arr (arr (Readout.tag (a.map f) i) (a.map f)) (a.map f))
-    rw [ih]
 
 def wanted (N : Nat → Tm) (R : Rules A) (a : Ty A) (c : Ty A) :=
   ∃ i b, Has R emptyBasis (N i) b ∧ c = Readout.seed a i b
@@ -48,16 +39,6 @@ theorem same (W : Request) (w : Version) (x y : Ty (Name W)) :
   cases w with
   | primitive => exact Iff.rfl
   | derived => exact Fresh.same_order (no_edges W) x y
-
-theorem retype {R S : Rules A} (le : ∀ a b, Below R a b → Below S a b)
-    {Γ t c} (d : Has R Γ t c) : Has S Γ t c := by
-  induction d with
-  | var => exact .var _
-  | top => exact .top
-  | intro _ h => exact .intro h
-  | elim _ _ l k => exact .elim l k
-  | pair _ _ l k => exact .pair l k
-  | weaken _ e h => exact .weaken h (le _ _ e)
 
 theorem regenerate {R S : Rules A} (le : ∀ a b, Below R a b → Below S a b)
     {N a c} (d : Gen R (wanted N R a) c) : Gen S (wanted N S a) c := by

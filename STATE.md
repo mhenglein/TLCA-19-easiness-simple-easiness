@@ -16,11 +16,19 @@ can be edited and compiled independently. Future paper updates should publish
 both files together on the public default branch, with verification of the
 clean build and remote links.
 
+## Literature finding
+
+The simultaneous equations follow from Alessi, Dezani-Ciancaglini and
+Lusin (2004), Theorems 22 and 27. See [the review](sources/simultaneous.md)
+and [the deduction](Easy19/Prior.lean). The direct proof constructs
+its own model. The failure of simple easiness for those same terms
+uses a separate fixed-point obstruction. Priority remains unsettled.
+
 ## Verified directly
 
 Carraro and Salibra answered TLCA 19 in 2012. We verified two direct
-constructions in Lean. The [original witness](paper/proof.md) is the small
-fixed point $M=Y\Omega$. The [extension](paper/family.md) takes the fixed
+constructions in Lean. The [original witness](output/pdf/TLCA-19.pdf#page=10) is the small
+fixed point $M=Y\Omega$. The [extension](output/pdf/TLCA-19.pdf#page=6) takes the fixed
 point $C(P)=Y(\Omega\,P)$ for every closed $P$. In both formulas the Lean
 term has already taken the first head step of Curry's $Y$.
 
@@ -42,22 +50,25 @@ term has already taken the first head step of Curry's $Y$.
   certificate and its head equation. It does not address other proof methods.
 
 Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-486 declarations in 27 modules, replayed each module, then replayed the
+504 declarations in 29 modules, replayed each module, then replayed the
 root and imports from an empty environment. All listed axiom sets are empty.
 See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
 
 ## External results and limits
 
+- **The ADL comparison.** `Prior.ADL22Omega` records the published
+  realization theorem for the common head with its nontriviality argument.
+  We prove continuity and the two conclusions from that input.
 - **Graph models.** Lean checks the orthogonal tests distinguishing all Scott
   numerals. Graph easiness of the same sequence uses Berline and Salibra's
   Theorem 37. [GraphInput](Easy19/Graph.lean) includes the graph-model existence
   step and the soundness and nontriviality of the resulting theories.
 - **The published separation.** The particular nonempty beta-closed co-r.e.
-  class of Carraro and Salibra has a [mathematical reconstruction](paper/reconstruction.md)
+  class of Carraro and Salibra has a [mathematical reconstruction](output/pdf/TLCA-19.pdf#page=17)
   and a conditional Lean proof. Its model construction, effective procedures and
   Visser input remain external. The explicit terms avoid that product downset
   by the published transfer from products to filter typings.
 
-No external peer review or priority determination has taken place.
+The paper has not had external peer review.
 See [claims](research/claims.md), [route history](research/outline.md) and
 [primary sources](sources/README.md).

@@ -11,13 +11,16 @@ def require(ok, claim):
     if not ok:
         raise SystemExit("Failed: " + claim)
 
-def check(note, lean, symbols, indexed):
+def check(lean, symbols, indexed):
     names = tuple(symbols)
     V = frozenset(names)
-    paper = (ROOT / "paper" / (note + ".md")).read_text()
-    rows = [[s.strip() for s in line.strip("|").split("|")] for line in paper.splitlines()
-            if line.startswith("| ") and line.endswith(" |")]
-    require(len(rows) == len(names) + 1 and tuple(rows[0][1:]) == names, "ordered table in " + note)
+    paper = (ROOT / "paper/TLCA-19.tex").read_text()
+    tables = re.findall(r"\\begin\{longtable\}(.*?)\\end\{longtable\}", paper, re.S)
+    candidates = [t for t in tables if "· & " + " & ".join(names) + " " in t]
+    require(len(candidates) == 1, f"unique table for {symbols} in LaTeX")
+    rows = [[cell.strip() for cell in line.strip()[:-2].split("&")]
+            for line in candidates[0].splitlines() if "&" in line and line.strip().endswith(r"\\")]
+    require(len(rows) == len(names) + 1 and tuple(rows[0][1:]) == names, "ordered table in LaTeX")
     table = {}
     for x, row in zip(names, rows[1:]):
         require(row[0] == x and len(row) == len(names) + 1 and set(row[1:]) <= V, "row " + x)
@@ -60,7 +63,7 @@ def check(note, lean, symbols, indexed):
         require("z" in C, "universal element")
         if "m" in C:
             require(C == V and not (C & a <= b), "no old explanation")
-    print(f"PASS. {note}.md agrees with Lean on all {len(names)} rows.")
+    print(f"PASS. TLCA-19.tex agrees with Lean on all {len(names)} rows.")
     print("The abstraction rows, self applications and atom equation hold.")
     print(f"Closure under all meets and arrows gives {len(types)} different interpretations.")
     print("Only the full set contains m. No such set C satisfies C ∩ a ⊆ b.")
@@ -68,5 +71,5 @@ def check(note, lean, symbols, indexed):
     for C in sorted(types, key=lambda s: (len(s), sorted(s))):
         print("  {" + ",".join(x for x in names if x in C) + "}")
 
-check("proof", original, "dofmvz", False)
-check("family", unary, "dofmz", True)
+check(original, "dofmvz", False)
+check(unary, "dofmz", True)

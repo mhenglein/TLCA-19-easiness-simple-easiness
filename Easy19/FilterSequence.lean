@@ -1,19 +1,11 @@
 import Easy19.FilterLaws
 import Easy19.Simultaneous
-import Easy19.FilterTheory
 import Easy19.Minimum
 
 /- The main theorem. One countable theory per sequence of targets.
    The type system and the equality of terms are constructed explicitly. -/
 namespace Easy19
 open FilterTheory Simultaneous Tm
-
-def InFilters (w : Version) (R : Tm → Tm → Prop) :=
-  ∃ T : EITT w, R = eqn T.rules
-
-def FilterEasy (w : Version) (t : Tm) :=
-  Closed t ∧ ∀ H, Closed H → ∃ T : EITT w,
-    ¬ eqn T.rules K F ∧ eqn T.rules t H
 
 namespace Simultaneous
 
@@ -79,24 +71,6 @@ theorem sequence (w : Version) : EasyIn (InFilters w) Sequence.E := by
   let T := theory N w
   exact ⟨eqn T.rules,⟨T,rfl⟩,beta_cong T.valid,stable T.valid,
     FilterTheory.proper T.valid (nontrivial N w),assignment w n⟩
-
-/-- A concrete element of the difference of the two denotations. -/
-theorem separates_projections {A : Type} {R : Rules A} {w : Version}
-    (v : Valid w R) {a : Ty A} (bad : ¬ Below R Ty.top a) :
-    denote R K emptyBasis (Ty.arr a (Ty.arr Ty.top a)) ∧
-      ¬ denote R F emptyBasis (Ty.arr a (Ty.arr Ty.top a)) := by
-  constructor
-  · exact Has.denote (.intro (.intro (.var 1)))
-  · intro d
-    exact bad (var_inv (lam_inv v (lam_inv v (denote_has d))))
-
-/-- Denotational statement with a single existential outside all indices.
-    The same named type distinguishes the projections in that very model. -/
-def SemanticAssignments (w : Version) :=
-  ∀ N : Nat → Tm, (∀ i, Closed (N i)) →
-    ∃ (T : EITT w) (c : Ty T.Name),
-      denote T.rules K emptyBasis c ∧ ¬ denote T.rules F emptyBasis c ∧
-      ∀ i b, denote T.rules (Sequence.E i) emptyBasis b ↔ denote T.rules (N i) emptyBasis b
 
 theorem semantic (w : Version) : SemanticAssignments w := by
   intro N n
