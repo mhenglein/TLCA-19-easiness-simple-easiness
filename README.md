@@ -45,7 +45,7 @@ step remains external.
 
 ## Read the proof
 
-[Read the complete PDF](output/pdf/TLCA-19.pdf) or open a section below.
+[Read the working paper](output/pdf/TLCA-19.pdf) or [edit the LaTeX source](paper/TLCA-19.tex).
 
 1. [Direct mathematical proof and worked example](paper/proof.md)
 2. [The explicit family and independent choices](paper/family.md)
@@ -93,6 +93,18 @@ To replay that build, use `lake env leanchecker --verbose Easy19` and
 The [clean verification log](results/replay.txt) and [finite calculation](results/table.txt)
 record the checks on this version. [STATE.md](STATE.md) separates the two proof routes.
 
-The PDF is prebuilt. Rebuilding it is optional and separate from Lean.
-The local script `python3 scripts/paper.py` used Pandoc 3.11 and Tectonic 0.17.0
-with its cached TeX bundle and the macOS Georgia, Helvetica Neue and Menlo fonts.
+## Build the paper
+
+The editable [LaTeX](paper/TLCA-19.tex) is self-contained, including references and tables.
+Run the following from the repository root with Tectonic 0.17.0.
+
+```sh
+mkdir -p output/pdf
+tectonic --untrusted --outdir output/pdf paper/TLCA-19.tex
+```
+
+The [PDF](output/pdf/TLCA-19.pdf) uses Georgia, Helvetica Neue and Menlo on macOS.
+Latin Modern is the fallback. Other fonts can change line and page breaks.
+To regenerate both files from the Markdown sections and the verification log,
+run `python3 scripts/paper.py` with Pandoc 3.11 and a cached Tectonic bundle.
+This command replaces edits to the LaTeX file.

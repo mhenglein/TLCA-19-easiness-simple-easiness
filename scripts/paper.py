@@ -30,8 +30,7 @@ body += f"""
 
 The local project uses Lean 4.33.1 with no package dependencies.
 The clean run checked {declarations} source declarations in {modules} modules with empty axiom lists,
-then replayed the modules and their imports in Lean's kernel. Two internal reviewers
-checked mathematical and formal details. This is a local research note.
+then replayed the modules and their imports in Lean's kernel. This working paper separates the direct Lean theorems from the conditional arguments.
 
 Run `python3 scripts/check.py` for the clean replay and `python3 scripts/table.py`
 for both finite checks. The source archive contains the definitions,
@@ -46,9 +45,9 @@ preamble = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=26mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
 \usepackage{amsmath,amssymb,booktabs,longtable,array,calc,xcolor,hyperref,fancyhdr}
 \usepackage[no-math]{fontspec}
-\setmainfont{Georgia}
-\setsansfont{Helvetica Neue}
-\setmonofont[Scale=0.86]{Menlo}
+\IfFontExistsTF{Georgia}{\setmainfont{Georgia}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Helvetica Neue}{\setsansfont{Helvetica Neue}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Menlo}{\setmonofont[Scale=0.86]{Menlo}}{\setmonofont[Scale=0.86]{Latin Modern Mono}}
 \definecolor{deep}{HTML}{142E47}
 \definecolor{teal}{HTML}{00675F}
 \hypersetup{pdftitle={TLCA 19. Easiness versus simple easiness},colorlinks=true,urlcolor=teal,linkcolor=teal}
@@ -70,8 +69,15 @@ preamble = r"""\documentclass[11pt,a4paper]{article}
 \raggedbottom\clubpenalty=10000\widowpenalty=10000
 \begin{document}
 """
-path = tmp / (stem + ".tex")
+path = root / "paper" / (stem + ".tex")
 path.write_text(preamble + tex + "\n\\end{document}\n")
-subprocess.run(["tectonic", "--only-cached", "--untrusted", "--keep-logs", path.name],
-               cwd=tmp, check=True, env=env)
-(out / (stem + ".pdf")).write_bytes(path.with_suffix(".pdf").read_bytes())
+# Compile only the standalone source in an empty directory.
+from tempfile import TemporaryDirectory
+with TemporaryDirectory(dir=tmp) as directory:
+    clean = Path(directory)
+    source = clean / path.name
+    source.write_bytes(path.read_bytes())
+    subprocess.run(["tectonic", "--only-cached", "--untrusted", "--keep-logs", source.name],
+                   cwd=clean, check=True, env=env, timeout=240)
+    (tmp / (stem + ".log")).write_bytes(source.with_suffix(".log").read_bytes())
+    (out / (stem + ".pdf")).write_bytes(source.with_suffix(".pdf").read_bytes())

@@ -5,7 +5,7 @@
 The first four extensions pass clean replay in 19 modules with 342 empty
 axiom lists. They cover the old-type invariant, general exactness obstruction,
 the five-value certificate minimum and arbitrary finitely selectable sequences.
-The paper and archive still describe the previous checkpoint.
+The working paper covers the original two constructions. The archive also includes these four extensions.
 
 Next, prove simultaneous filter easiness and lead the paper with the infinite
 sequence. Publish editable, compilable LaTeX with its matching PDF on public
@@ -30,7 +30,7 @@ term has already taken the first head step of Curry's $Y$.
   of finite theories and has no graph-model or computability premise.
 
 Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-324 declarations in 17 modules, replayed each module, then replayed the
+342 declarations in 19 modules, replayed each module, then replayed the
 root and imports from an empty environment. All listed axiom sets are empty.
 See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
 

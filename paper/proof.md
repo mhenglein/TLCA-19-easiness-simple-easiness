@@ -1,6 +1,6 @@
 # An explicit easy term that is not simple easy
 
-Local research note for [TLCA Problem 19](https://tlca.di.unito.it/opltlca/opltlcasu26.html) · 13 December 2026
+Working paper on [TLCA Problem 19](https://tlca.di.unito.it/opltlca/opltlcasu26.html) · 13 December 2026
 
 **Result.** Put
 
