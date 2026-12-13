@@ -36,6 +36,7 @@ KEY = {
     "FilterTheory.proper", "FilterTheory.eqn_iff_inEnv", "Simultaneous.exact_types",
     "Simultaneous.omega_filter", "Simultaneous.original", "Simultaneous.family",
     "Simultaneous.at_input", "Simultaneous.assignment", "Simultaneous.environment",
+    "Simultaneous.separates_projections", "Simultaneous.semantic", "Simultaneous.both",
     "Simultaneous.sequence", "Simultaneous.separation", "Simultaneous.example_targets",
     "Comparison.survives", "Family.uniform_outside", "Graph.orthogonal", "Graph.conditional",
 }
@@ -109,7 +110,8 @@ def main():
         require(sorted(actual) == sorted(expected),
                 f"exact audit failed: {sorted(set(actual) ^ set(expected))[:20]}")
         print(f"Exact empty axiom sets: {len(names)} source declarations")
-        for name in ("Simultaneous.separation", "Simultaneous.assignment", "Simultaneous.environment",
+        for name in ("Simultaneous.separation", "Simultaneous.semantic", "Simultaneous.both",
+                     "Simultaneous.separates_projections", "Simultaneous.assignment", "Simultaneous.environment",
                      "Simultaneous.example_targets", "Simultaneous.original", "Simultaneous.family",
                      "Registry.exact_omega", "Registry.realization", "Readout.number_tag",
                      "FilterLaws.action", "FilterTheory.beta_cong", "FilterTheory.eqn_iff_inEnv",

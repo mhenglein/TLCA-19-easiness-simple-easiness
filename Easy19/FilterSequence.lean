@@ -80,13 +80,44 @@ theorem sequence (w : Version) : EasyIn (InFilters w) Sequence.E := by
   exact ⟨eqn T.rules,⟨T,rfl⟩,beta_cong T.valid,stable T.valid,
     FilterTheory.proper T.valid (nontrivial N w),assignment w n⟩
 
+/-- A concrete element of the difference of the two denotations. -/
+theorem separates_projections {A : Type} {R : Rules A} {w : Version}
+    (v : Valid w R) {a : Ty A} (bad : ¬ Below R Ty.top a) :
+    denote R K emptyBasis (Ty.arr a (Ty.arr Ty.top a)) ∧
+      ¬ denote R F emptyBasis (Ty.arr a (Ty.arr Ty.top a)) := by
+  constructor
+  · exact Has.denote (.intro (.intro (.var 1)))
+  · intro d
+    exact bad (var_inv (lam_inv v (lam_inv v (denote_has d))))
+
+/-- Denotational statement with a single existential outside all indices.
+    The same named type distinguishes the projections in that very model. -/
+def SemanticAssignments (w : Version) :=
+  ∀ N : Nat → Tm, (∀ i, Closed (N i)) →
+    ∃ (T : EITT w) (c : Ty T.Name),
+      denote T.rules K emptyBasis c ∧ ¬ denote T.rules F emptyBasis c ∧
+      ∀ i b, denote T.rules (Sequence.E i) emptyBasis b ↔ denote T.rules (N i) emptyBasis b
+
+theorem semantic (w : Version) : SemanticAssignments w := by
+  intro N n
+  let T := theory N w
+  have h := separates_projections T.valid (nontrivial N w)
+  refine ⟨T,_,h.1,h.2,?_⟩
+  intro i b
+  exact interpretation.trans ((assignment w n i emptyBasis b).trans interpretation.symm)
+
+theorem both :
+    SemanticAssignments .primitive ∧ SemanticAssignments .derived :=
+  ⟨semantic .primitive,semantic .derived⟩
+
 theorem separation (w : Version) :
-    EasyIn (InFilters w) Sequence.E ∧
+    SemanticAssignments w ∧ EasyIn (InFilters w) Sequence.E ∧
     (∀ i j, i ≠ j → ¬ Beta (Sequence.E i) (Sequence.E j)) ∧
-    ∀ i, Easy (Sequence.E i) ∧ Unsolvable (Sequence.E i) ∧
+    ∀ i, FilterEasy w (Sequence.E i) ∧ Easy (Sequence.E i) ∧ Unsolvable (Sequence.E i) ∧
       ¬ SimpleEasy (Sequence.E i) ∧ ¬ SimpleEasyCS (Sequence.E i) ∧
       ¬ FilterSimple w (Sequence.E i) :=
-  ⟨sequence w,fun _ _ ne => EasyIn.distinct (sequence w) ne,(Sequence.separation w).2.2⟩
+  ⟨semantic w,sequence w,fun _ _ ne => EasyIn.distinct (sequence w) ne,
+    fun i => ⟨at_input w (Sequence.closed_number i),(Sequence.separation w).2.2 i⟩⟩
 
 /-- One instance with infinitely many targets. Position zero gets K, all others F. -/
 theorem example_targets (w : Version) :

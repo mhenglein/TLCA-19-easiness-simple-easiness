@@ -1,16 +1,20 @@
 # Research state on 13 December 2026
 
-## Simultaneous filter easiness
+## Main result
 
-[The filter construction](Easy19/FilterSequence.lean) now satisfies every
-equation for the Scott sequence in a single nontrivial EITT per target
-sequence. This holds under both atomic rules. The construction also gives a
-direct Lean proof for the individual witness M and any specified closed program
-on all closed inputs. The graph and product results remain conditional.
+For every sequence of closed targets there is a **single nontrivial filter
+model** giving exactly those values to the fixed Scott sequence $E_i$.
+[The main Lean theorem](Easy19/FilterSequence.lean) includes a type that
+separates $K$ and $F$ in this very model, under either atomic convention.
+Every member is easy and filter-easy and fails simple easiness.
+The terms are pairwise beta-inequivalent. The construction uses no hypothesis
+of an external realization theorem or of computability of the assignments.
 
-This checkpoint updates the Lean proofs. The paper and archive describe the
-previous edition. Publish the revised editable LaTeX and matching PDF on
-GitHub main and verify the links at each paper update.
+The [working paper](output/pdf/TLCA-19.pdf) leads with this theorem.
+The [LaTeX](paper/TLCA-19.tex) includes the references and tables and
+can be edited and compiled independently. Future paper updates should publish
+both files together on the public default branch, with verification of the
+clean build and remote links.
 
 ## Verified directly
 
@@ -27,11 +31,18 @@ term has already taken the first head step of Curry's $Y$.
   extension. In one theory a single type separates $M$ and every $C(P)$ from $I$.
 - The code $C$ preserves and reflects beta equality on closed terms. A fixed
   computable sequence of the codes admits arbitrary simultaneous closed targets
-  in one consistent theory per target sequence. The proof uses eventual agreement
-  of finite theories and has no graph-model or computability premise.
+  in one consistent theory per target sequence. The independent syntactic proof uses
+  finite selectors and works for any finitely selectable input sequence.
+- The [request lemma](Easy19/Assembly.lean) gives the exact filter of
+  $\Omega$ for requests preserved by maps of presentations. It also proves
+  filter easiness for $M$ and uniform evaluation of any fixed closed program
+  on all family inputs via [the unindexed case](Easy19/FilterSequence.lean).
+- The [old types](Easy19/Invariant.lean) are exactly those above top.
+  The [five-value lower bound](Easy19/Minimum.lean) concerns only the stated
+  certificate and its head equation. It does not address other proof methods.
 
 Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-482 declarations in 27 modules, replayed each module, then replayed the
+486 declarations in 27 modules, replayed each module, then replayed the
 root and imports from an empty environment. All listed axiom sets are empty.
 See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
 

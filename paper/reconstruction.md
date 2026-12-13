@@ -127,10 +127,11 @@ theorem and general Böhm separation. It still uses the product bound to obtain 
 
 ## 5. Formal boundary
 
-[Reconstruction.lean](../Easy19/Reconstruction.lean) proves the intersection argument
-**conditionally**. A component is indexed by a natural number and its tokens by natural
-numbers. `CoRE` specifies a closed lambda recognizer for the complement on a concrete
-syntax quotation. The theorem `Reconstruction.conditional` takes the following inputs.
+The theorem `conditional` in [Reconstruction.lean](../Easy19/Reconstruction.lean)
+checks how the published argument combines its inputs. Natural numbers index
+the components and their tokens. The predicate `CoRE` requires a closed lambda
+term that recognizes the complement on a fixed encoding of syntax.
+The following hypotheses remain to be proved for this route.
 
 | Input | What remains external for this proof route |
 |---|---|

@@ -1,8 +1,11 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Build input SHA-256 3f33f1def2b56894f4a2720da380b85a651f2ed8078c5d8e85801a971c48f11f
+Build input SHA-256 2d77de2fc32c1a8fa44a71eb38bebc50e8422ca34a947a1f5a626582673ce660
 Clean source-only build: 27 modules
-Exact empty axiom sets: 482 source declarations
+Exact empty axiom sets: 486 source declarations
   Easy19.Simultaneous.separation []
+  Easy19.Simultaneous.semantic []
+  Easy19.Simultaneous.both []
+  Easy19.Simultaneous.separates_projections []
   Easy19.Simultaneous.assignment []
   Easy19.Simultaneous.environment []
   Easy19.Simultaneous.example_targets []

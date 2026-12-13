@@ -1,6 +1,4 @@
-# An explicit easy term that is not simple easy
-
-Working paper on [TLCA Problem 19](https://tlca.di.unito.it/opltlca/opltlcasu26.html) · 13 December 2026
+# An individual witness and the precise definitions
 
 **Result.** Put
 
@@ -231,4 +229,4 @@ in the semantic formulation as well.
 
 The direct proof needs no external theorem as a Lean hypothesis. It is constructive.
 The [published co-r.e. argument](reconstruction.md) has separate dependencies.
-No minimality of the term or of the table is claimed.
+No minimality of this term or its six-value table is claimed.

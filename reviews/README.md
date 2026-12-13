@@ -1,6 +1,6 @@
 # Independent internal checks
 
-13 December 2026. Two read-only agents reviewed the work in this thread.
+13 December 2026. Two agents carried out read-only reviews of the original separation.
 These are internal reviews. No author, referee or other external reviewer was contacted.
 The reviewers inspected the mathematics and code. The main session ran the compiled
 checks recorded [here](../results/replay.txt).
@@ -66,6 +66,38 @@ all equations for each given target sequence. The reviewer checked that
 `GraphInput` is external and verified the final [sequence statement](../Easy19/Sequence.lean)
 after the two named definitions were added explicitly. The primary session
 ran the compiler and verifier. These reviews did not independently replay Lean.
+
+## Simultaneous filter construction
+
+Two internal reviewers worked on separate modules as well as reading work by
+others. One wrote [Readout.lean](../Easy19/Readout.lean) and the other wrote
+[FilterTheory.lean](../Easy19/FilterTheory.lean). These checks are internal
+cross-reviews. The compiler, axiom audit, kernel replay and paper build were run
+separately by the main session.
+
+- The first reviewer checked the finite-label argument for circularity.
+  Each candidate uses its own typings. The global set of labels is defined
+  before its presentation is used in the argument adding one entry. Its
+  decoding is independent of any choice of representative.
+- The review highlighted that the presentation maps may identify names.
+  They preserve typing, and the theorem asks only for a suitable model.
+  It does not assert that this model conservatively extends an arbitrary
+  starting theory. Freshness in the last step concerns the auxiliary copy.
+- The same review checked the stronger old-type result, the five-value bound
+  with the stated head equation, and the quantifiers in finite selection.
+- In the concrete construction the reviewer checked the request, both atomic
+  comparison rules, the filter laws and the single model for all positions.
+  They suggested exposing the separating type directly. The revised
+  [semantic statement](../Easy19/FilterSequence.lean) puts one model and one
+  distinguishing type outside the index quantifier. A follow-up reading
+  confirmed this and the two explicit convention instances.
+- The second reviewer checked the exact filter proof, the countable union of
+  labelled presentations, the numeral tests, saturation of atomic comparisons
+  and the laws for arbitrary filter environments. They also checked the
+  final statement of simultaneous separation and the four new declarations
+  spelling out the denotation and the distinguishing type. They reported
+  no remaining logical issue. The graph and original product constructions
+  keep their separate hypotheses.
 
 ## Checks beyond review
 

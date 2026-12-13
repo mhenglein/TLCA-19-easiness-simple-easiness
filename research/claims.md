@@ -9,14 +9,20 @@
 | C005. $M$ can still acquire any requested type over any starting EITT. | Constructive Lean proof, extending the AL fresh-atom method. | [`conservative`](../Easy19/Fresh.lean), [`stronger`](../Easy19/Gain.lean) |
 | C006. $M$ fails the universal bound by $I$. | Lean proof. Exclusion from the actual CS product uses CS Proposition 5.6 and Lemma 8.1. | [`outside_bound`](../Easy19/Comparison.lean), [details](../paper/gain.md) |
 | C007. The CS product yields a nonempty beta-closed co-r.e. family. | Published result reconstructed in prose. Lean checks a conditional reduction. | [CS route](../paper/reconstruction.md), [`conditional`](../Easy19/Reconstruction.lean) |
-| C008. $M$ is filter-easy. | Mathematical corollary using the published filter easiness of $\Omega$. The model existence step is external. | [Model-class argument](../paper/gain.md#5-a-consequence-for-classes-of-models) |
+| C008. $M$ is filter-easy. | Direct Lean proof via [`Simultaneous.original`](../Easy19/FilterSequence.lean). Also follows from Alessi and Lusin. | [Model-class argument](../paper/gain.md#5-a-consequence-for-classes-of-models) |
 | C009. For every closed $P$, $Y(\Omega\,P)$ is easy and fails simple easiness. | Direct five-value proof. Includes unsolvability, both formulations, both theory variants and uniform type gain. | [Family](../Easy19/Family.lean), [test](../Easy19/Test.lean) |
 | C010. The code preserves and reflects beta equality on closed inputs. | Constructive Lean proof by one unfolding and cancellation. | [`beta_iff`](../Easy19/Family.lean) |
 | C011. A single type in one extension distinguishes $M$ and every code from $I$. | Constructive Lean proof. | [`uniform_outside`](../Easy19/Family.lean) |
 | C012. An explicit easy sequence consists entirely of pairwise beta-distinct terms failing simple easiness. | Constructive Lean proof. The method of indexing an easy term goes back to Manzonetto and Salibra. | [`Sequence.separation`](../Easy19/Sequence.lean), [proof](../paper/family.md) |
 | C013. Every graph web admits the displayed orthogonal tests for Scott numerals. | Constructive Lean proof. | [`Graph.orthogonal`](../Easy19/Graph.lean) |
 | C014. The same sequence is graph-easy. | Mathematical corollary of Berline and Salibra, Theorem 37 in the HAL version. The theorem on realizing a sequence in a graph model remains external. | [`Graph.conditional`](../Easy19/Graph.lean), [prior work](../sources/README.md#prior-work-on-sequences) |
+| C015. A certified term has exactly the types above top in its one-atom test. | Lean proves both directions. | [`old_types`](../Easy19/Invariant.lean) |
+| C016. If type $A$ forces $B$ and all old types are top-equivalent, no request $Z\le A$ with $Z\not\le B$ can be exact. | Lean includes a strictly stronger example. | [`exact_consequence`, `request_strict`](../Easy19/Invariant.lean) |
+| C017. Five values are necessary and sufficient for the unary certificate with $h=(d\,d)\,z$. | Lean checks the lower bound and the five-constructor table. No bound on other proof methods. | [`five_necessary`](../Easy19/Minimum.lean), [`Unary.cert`](../Easy19/Test.lean) |
+| C018. Every finitely selectable sequence gives a syntactically easy sequence of codes. | Lean proof without a global choice of selectors. | [`Sequence.general`](../Easy19/Sequence.lean) |
+| C019. The filter of $\Omega$ can realize any request preserved by the stated presentation maps. | Lean constructs the countable presentation. The maps can identify names. This is an existence theorem for a new theory. | [`realization`](../Easy19/Assembly.lean), [`exact_omega`](../Easy19/Registry.lean) |
+| C020. The Scott sequence is simultaneously filter-easy under both atomic rules. | Lean constructs one EITT per target sequence, proves all equations in every filter environment, and proves $K\ne F$. | [`Simultaneous.separation`, `environment`](../Easy19/FilterSequence.lean), [proof](../paper/sequence.md) |
+| C021. For each closed $G$, one nontrivial filter model identifies every $C(P)$ with $G\,P$ for closed $P$. | Lean proof via the unindexed request. | [`Simultaneous.family`](../Easy19/FilterSequence.lean) |
 
-The work here combines the explicit witnesses, finite certificates, uniform
-comparison, sequence and equality results. No priority or minimality claim is
-made. The two external model arguments have separate inputs.
+The external graph and product arguments have separate inputs. No priority
+claim is made for the explicit sequence or its filter construction.

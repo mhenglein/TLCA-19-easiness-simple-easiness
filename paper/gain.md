@@ -118,10 +118,18 @@ identified with $H$ in some nontrivial member of that class. Then $L_H$ of the
 same class. Given $P$, use the model identifying $H$ with $\lambda u.P$.
 The beta equation $L_H=H\,L_H$ forces $L_H=P$ there.
 
-In particular $M$ is filter-easy, using the published filter easiness of $\Omega$
-([AL, Theorems 3.5 and 4.5](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf)).
-It fails simple easiness. This separates two semantic properties.
-The product family in CS even excludes identification with $K$ in the relevant
-nontrivial filter models. This is a different obstruction.
-The model-class corollary is ordinary mathematics using the cited result. The Lean
-proof of easiness itself uses syntactic confluence and does not require it.
+In particular $M$ is filter-easy. This follows from the published result
+for $\Omega$ ([Alessi and Lusin, Theorems 3.5 and 4.5](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf)).
+We also verify this conclusion directly in Lean. In the realization lemma
+use as request all types of a closed target $H$ in the current presentation.
+These typings persist under maps. They already form a filter, so the result is
+$[\Omega]=[H]$ in a nontrivial model. Taking $H=\lambda u.P$ gives $[M]=[P]$.
+
+Taking $H=\lambda p\,x.G\,p$ implements any one closed program $G$ on
+the whole family in a single filter model. For every closed $P$ in that
+model $[C(P)]=[G\,P]$. The sequence theorem goes further for the Scott
+inputs by removing any need to compute their targets from a closed program.
+
+The product family in Carraro and Salibra even excludes identification with
+$K$ in the relevant nontrivial filter models. The explicit terms here admit
+that identification.
