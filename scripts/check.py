@@ -30,6 +30,13 @@ KEY = {
     "exact_consequence", "Test.unary_request", "Test.original_request", "Test.request_example",
     "Test.request_strict", "Test.five_necessary", "Test.five_attained", "Sequence.general",
     "Sequence.selection", "Sequence.scott", "Sequence.distinct", "Sequence.separation", "Family.outside_bound",
+    "Registry.exact_omega", "Registry.full", "Registry.realization", "Registry.proper",
+    "FilterLaws.filter", "FilterLaws.application", "FilterLaws.abstraction", "FilterLaws.action",
+    "Readout.number_tag", "Readout.read", "FilterTheory.beta_cong", "FilterTheory.stable",
+    "FilterTheory.proper", "FilterTheory.eqn_iff_inEnv", "Simultaneous.exact_types",
+    "Simultaneous.omega_filter", "Simultaneous.original", "Simultaneous.family",
+    "Simultaneous.at_input", "Simultaneous.assignment", "Simultaneous.environment",
+    "Simultaneous.sequence", "Simultaneous.separation", "Simultaneous.example_targets",
     "Comparison.survives", "Family.uniform_outside", "Graph.orthogonal", "Graph.conditional",
 }
 
@@ -102,7 +109,11 @@ def main():
         require(sorted(actual) == sorted(expected),
                 f"exact audit failed: {sorted(set(actual) ^ set(expected))[:20]}")
         print(f"Exact empty axiom sets: {len(names)} source declarations")
-        for name in ("separation", "M_unsolvable", "semantic_separation", "Fresh.stronger",
+        for name in ("Simultaneous.separation", "Simultaneous.assignment", "Simultaneous.environment",
+                     "Simultaneous.example_targets", "Simultaneous.original", "Simultaneous.family",
+                     "Registry.exact_omega", "Registry.realization", "Readout.number_tag",
+                     "FilterLaws.action", "FilterTheory.beta_cong", "FilterTheory.eqn_iff_inEnv",
+                     "separation", "M_unsolvable", "semantic_separation", "Fresh.stronger",
                      "Test.unary_old", "Test.unary_request", "Test.request_strict",
                      "Test.five_necessary", "Sequence.general", "Family.separation", "Family.beta_iff", "Family.uniform_gain", "Family.run",
                      "Family.uniform_outside", "Sequence.separation", "Family.transfer",

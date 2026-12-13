@@ -1,15 +1,16 @@
 # Research state on 13 December 2026
 
-## Current checkpoint
+## Simultaneous filter easiness
 
-The first four extensions pass clean replay in 19 modules with 342 empty
-axiom lists. They cover the old-type invariant, general exactness obstruction,
-the five-value certificate minimum and arbitrary finitely selectable sequences.
-The working paper covers the original two constructions. The archive also includes these four extensions.
+[The filter construction](Easy19/FilterSequence.lean) now satisfies every
+equation for the Scott sequence in a single nontrivial EITT per target
+sequence. This holds under both atomic rules. The construction also gives a
+direct Lean proof for the individual witness M and any specified closed program
+on all closed inputs. The graph and product results remain conditional.
 
-Next, prove simultaneous filter easiness and lead the paper with the infinite
-sequence. Publish editable, compilable LaTeX with its matching PDF on public
-GitHub main at each paper update. Verify the clean build and remote links.
+This checkpoint updates the Lean proofs. The paper and archive describe the
+previous edition. Publish the revised editable LaTeX and matching PDF on
+GitHub main and verify the links at each paper update.
 
 ## Verified directly
 
@@ -30,7 +31,7 @@ term has already taken the first head step of Curry's $Y$.
   of finite theories and has no graph-model or computability premise.
 
 Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-342 declarations in 19 modules, replayed each module, then replayed the
+482 declarations in 27 modules, replayed each module, then replayed the
 root and imports from an empty environment. All listed axiom sets are empty.
 See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
 
@@ -45,9 +46,6 @@ See the [internal reviews](reviews/README.md) and [finite checks](results/table.
   and a conditional Lean proof. Its model construction, effective procedures and
   Visser input remain external. The explicit terms avoid that product downset
   by the published transfer from products to filter typings.
-- **Filter models.** The filter-easiness corollary for $M$ uses the published
-  model result for $\Omega$. The direct separation and the sequence consistency
-  theorem rely on none of these external model results.
 
 No external peer review or priority determination has taken place.
 See [claims](research/claims.md), [route history](research/outline.md) and

@@ -1,7 +1,19 @@
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-Build input SHA-256 520b61a4ae34bb0dd78d9943b0f87d75f9b3dc21acc900ad6a37c6d227d8e541
-Clean source-only build: 19 modules
-Exact empty axiom sets: 342 source declarations
+Build input SHA-256 3f33f1def2b56894f4a2720da380b85a651f2ed8078c5d8e85801a971c48f11f
+Clean source-only build: 27 modules
+Exact empty axiom sets: 482 source declarations
+  Easy19.Simultaneous.separation []
+  Easy19.Simultaneous.assignment []
+  Easy19.Simultaneous.environment []
+  Easy19.Simultaneous.example_targets []
+  Easy19.Simultaneous.original []
+  Easy19.Simultaneous.family []
+  Easy19.Registry.exact_omega []
+  Easy19.Registry.realization []
+  Easy19.Readout.number_tag []
+  Easy19.FilterLaws.action []
+  Easy19.FilterTheory.beta_cong []
+  Easy19.FilterTheory.eqn_iff_inEnv []
   Easy19.separation []
   Easy19.M_unsolvable []
   Easy19.semantic_separation []
@@ -22,6 +34,6 @@ Exact empty axiom sets: 342 source declarations
   Easy19.Graph.conditional []
   Easy19.Comparison.outside_bound []
   Easy19.Reconstruction.conditional []
-Replayed from imports: Easy19, Easy19.Comparison, Easy19.Congruence, Easy19.Family, Easy19.Filters, Easy19.Fixed, Easy19.Fresh, Easy19.Gain, Easy19.Graph, Easy19.Invariant, Easy19.Minimum, Easy19.Observation, Easy19.Parallel, Easy19.Reconstruction, Easy19.Separation, Easy19.Sequence, Easy19.Syntax, Easy19.Test, Easy19.Types
+Replayed from imports: Easy19, Easy19.Assembly, Easy19.Codebook, Easy19.Comparison, Easy19.Congruence, Easy19.Family, Easy19.FilterLaws, Easy19.FilterSequence, Easy19.FilterTheory, Easy19.Filters, Easy19.Fixed, Easy19.Fresh, Easy19.Gain, Easy19.Graph, Easy19.Invariant, Easy19.Minimum, Easy19.Observation, Easy19.Parallel, Easy19.Readout, Easy19.Reconstruction, Easy19.Registry, Easy19.Separation, Easy19.Sequence, Easy19.Simultaneous, Easy19.Syntax, Easy19.Test, Easy19.Types
 Fresh kernel replay: Easy19 and its imports
 PASS
