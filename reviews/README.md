@@ -108,7 +108,7 @@ all 14 sets for the original term and all 9 sets for the family.
 See [the finite results](../results/table.txt). Lean proves the result by induction
 on types independently of the script.
 
-## Paper and source checks
+## Paper and source checks for the 18-page edition
 
 The first independent rebuild used a different bold face from the same
 macOS font collection. Naming the Helvetica Neue faces explicitly fixed
@@ -142,9 +142,57 @@ the proper type in the external premise. The [translation note](../sources/simul
 now spells these out. The reviewer read the code. The main session ran
 the compiler and kernel checks.
 
+## Source comparison for the 19-page edition
+
+The following checks concern [the previous edition](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/commit/2efa906cff7f8a53cb0e14cd55bdf288d71b1ff6).
+
 All five earlier Markdown sections were independently converted with
 Pandoc 3.11 using the former generator's options. Each converted section
 was present in full in the LaTeX before the change. The old paths now
 link to the paper, source and relevant Lean files. The table test reads
 LaTeX directly. The two clean paper builds agreed byte for byte on this
 machine. We inspected the 19 rendered pages and the new deduction on page 5.
+
+## Review of the journal manuscript
+
+An independent internal reader read the entire revised paper before opening
+Lean, then compared it with the preceding LaTeX and checked selected proofs.
+The reader found the mathematical arguments preserved. We addressed five
+requests and the reader checked the revised passages.
+
+- The abstract specifies which proofs Lean checks directly.
+- For each requested type, one extension suffices for all family members.
+- The fixed-point lemma assumes a closed head with a derivable arrow type.
+  Its proof explains why that typing is available in every basis.
+- The filter test spells out the upward closure argument at the empty
+  entry and the mismatched numeral.
+- The comparison with Alessi, Dezani-Ciancaglini and Lusin explicitly
+  requires the continuity conditions in their Definition 20.
+
+The final check also corrected the summary of finite selection in Section 8.
+For an easy head, finite selection of inputs suffices for syntactic
+consistency of the assigned equations.
+
+The first four sections give the main proof. Section 5 contains the ADL
+deduction. Sections 6 and 7 retain the finite selectors, graph tests,
+type gain and separating type. Appendices A–D keep the syntactic proof,
+restricted lower bound, conservativity argument, reconstruction of the
+2012 proof and formal dependencies. All five earlier section links point
+to the corresponding material in this edition.
+
+A separate Lean reader compared the formal statements with the manuscript.
+They checked that one model suffices for all indices, that the environment
+form is available, and that the ADL, graph and product arguments retain
+their explicit hypotheses. We distinguished the following proofs in
+Appendix D.
+
+- `Simultaneous.separation` packages the two source readings.
+  `Family.separation` gives both quantifier orders under each atomic rule.
+- `Registry.justified` and `Registry.full` give the two inclusions for the
+  requested entries. `Registry.realization` identifies the generated filter.
+
+The reader questioned the step from $K \le K I$ to $K x \le I$ and
+confirmed it after checking the reduction $(K I)x=I$. Appendix C now
+shows both applications. It also marks closure under conversion of closed
+terms as explicit in our statement. Carraro and Salibra give this property
+in the proof of Theorem 8.3.

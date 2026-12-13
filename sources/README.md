@@ -15,7 +15,8 @@ at their original sites. Build and replay do not require the papers. The cache i
   the syntactic result for $\Omega$ follows [CS, p. 292](https://www.numdam.org/item/10.1051/ita/2012005.pdf#page=2)
   and the TLCA entry. I did not use the original 1975 proof as an assumption.
 - Fabio Alessi and Stefania Lusin, [*Simple Easy Terms*](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf)
-  (AL, ITRS 2002, ENTCS 70). Definitions 1.1–1.2, 1.5–1.6, 2.1–2.2, 3.1–3.3
+  (AL, ITRS 2002, [ENTCS 70(1), 1–18, 2003](https://doi.org/10.1016/S1571-0661%2804%2980487-0)).
+  Definitions 1.1–1.2, 1.5–1.6, 2.1–2.2, 3.1–3.3
   and 4.2, Theorems 2.3–2.4, 3.4–3.5 and 4.5, Lemmas 4.3–4.4.
   Also checked the [workshop version](https://www.doc.ic.ac.uk/~svb/ITRS02/ENTCS/entcs75102.pdf#page=9).
 - Fabio Alessi, Mariangiola Dezani-Ciancaglini and Stefania Lusin,

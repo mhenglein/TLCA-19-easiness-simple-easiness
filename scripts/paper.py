@@ -2,6 +2,7 @@
 """Check the Lean receipt and build the standalone LaTeX in a clean folder."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
 import os
 import re
@@ -25,16 +26,43 @@ for source in inputs:
 if f"Build input SHA-256 {digest.hexdigest()}\n" not in log:
     raise SystemExit("Replay receipt does not match Lean sources. Run scripts/check.py first.")
 modules, declarations = counts.groups()
-path = root / "paper" / (stem + ".tex")
-if f"{declarations} source declarations in {modules} modules" not in path.read_text():
+sources = [root / "paper" / (stem + ext) for ext in (".tex", ".bib")]
+tex = sources[0].read_text()
+words = " ".join(tex.split())
+if f"{declarations} source declarations in {modules} modules" not in words:
     raise SystemExit("Update the verification record in the LaTeX source")
+
+# The declaration links refer to a pinned proof revision. Catch stale line numbers.
+links = re.findall(r"\\leanref\{(\w+)\}\{([0-9]+)\}\{([^}]+)\}", tex)
+if not links:
+    raise SystemExit("Missing Lean references")
+for module, line, name in links:
+    decl = name.split(".")[-1].replace(r"\_", "_")
+    lines = (root / "Easy19" / (module + ".lean")).read_text().splitlines()
+    if not re.match(r"^(?:theorem|def|abbrev|structure) " + re.escape(decl) + r"\b",
+                    lines[int(line) - 1]):
+        raise SystemExit(f"Stale reference to {module}.lean:{line} ({decl})")
+
 env = dict(os.environ, TMPDIR=str(tmp), SOURCE_DATE_EPOCH="1797120000")
-# Compile only the standalone source in an empty directory.
 with TemporaryDirectory(dir=tmp) as directory:
     clean = Path(directory)
-    source = clean / path.name
-    source.write_bytes(path.read_bytes())
-    subprocess.run(["tectonic", "--untrusted", "--keep-logs", source.name],
+    for source in sources:
+        (clean / source.name).write_bytes(source.read_bytes())
+    subprocess.run(["tectonic", "--untrusted", "--keep-logs", sources[0].name],
                    cwd=clean, check=True, env=env, timeout=300)
-    (tmp / (stem + ".log")).write_bytes(source.with_suffix(".log").read_bytes())
-    (out / (stem + ".pdf")).write_bytes(source.with_suffix(".pdf").read_bytes())
+    for ext in (".log", ".blg"):
+        path = clean / (stem + ext)
+        log = path.read_text(errors="replace")
+        (tmp / path.name).write_text(log)
+        if re.search(r"^!|Warning[:\-]|Missing character|Overfull \\[hv]box|Underfull \\[hv]box|undefined",
+                     log, re.M | re.I):
+            raise SystemExit(f"Review the typesetting diagnostics in {tmp / path.name}")
+    (out / (stem + ".pdf")).write_bytes((clean / (stem + ".pdf")).read_bytes())
+
+# The typesetter only received these two files. Ship exactly those inputs.
+with ZipFile(out.parent / (stem + "-latex.zip"), "w") as package:
+    for source in sources:
+        item = ZipInfo(source.name, (2026, 12, 13, 0, 0, 0))
+        item.external_attr = 0o100644 << 16
+        package.writestr(item, source.read_bytes(), compress_type=ZIP_DEFLATED)
+print(f"Verified {len(links)} Lean links. Built PDF and standalone LaTeX archive.")

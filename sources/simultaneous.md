@@ -3,7 +3,7 @@
 **Yes for the assignment theorem.** Theorems 22 and 27 of Alessi,
 Dezani-Ciancaglini and Lusin (ADL, 2004) supply the model. The application
 needs a predicate and an argument that it gives exactly the requested
-values. We give both on [page 5 of the paper](../output/pdf/TLCA-19.pdf#page=5)
+values. We give both in [Section 5 of the paper](../output/pdf/TLCA-19.pdf#page=10)
 and in [Lean](../Easy19/Prior.lean).
 
 **Priority for the combination remains unresolved.** We found no earlier

@@ -11,10 +11,10 @@ The terms are pairwise beta-inequivalent. The construction uses no hypothesis
 of an external realization theorem or of computability of the assignments.
 
 The [working paper](output/pdf/TLCA-19.pdf) leads with this theorem.
-The [LaTeX](paper/TLCA-19.tex) includes the references and tables and
-can be edited and compiled independently. Future paper updates should publish
-both files together on the public default branch, with verification of the
-clean build and remote links.
+The [LaTeX](paper/TLCA-19.tex) and [BibTeX](paper/TLCA-19.bib) are the complete
+[standalone source](output/TLCA-19-latex.zip). The [publication rules](AGENTS.md)
+require every update to keep these files, the PDF and both archives together
+on public main. See the [verification record](results/publication.md).
 
 ## Literature finding
 
@@ -27,8 +27,8 @@ uses a separate fixed-point obstruction. Priority remains unsettled.
 ## Verified directly
 
 Carraro and Salibra answered TLCA 19 in 2012. We verified two direct
-constructions in Lean. The [original witness](output/pdf/TLCA-19.pdf#page=10) is the small
-fixed point $M=Y\Omega$. The [extension](output/pdf/TLCA-19.pdf#page=6) takes the fixed
+constructions in Lean. The [original witness](output/pdf/TLCA-19.pdf#page=2) is the small
+fixed point $M=Y\Omega$. The [extension](output/pdf/TLCA-19.pdf#page=8) takes the fixed
 point $C(P)=Y(\Omega\,P)$ for every closed $P$. In both formulas the Lean
 term has already taken the first head step of Curry's $Y$.
 
@@ -64,7 +64,7 @@ See the [internal reviews](reviews/README.md) and [finite checks](results/table.
   Theorem 37. [GraphInput](Easy19/Graph.lean) includes the graph-model existence
   step and the soundness and nontriviality of the resulting theories.
 - **The published separation.** The particular nonempty beta-closed co-r.e.
-  class of Carraro and Salibra has a [mathematical reconstruction](output/pdf/TLCA-19.pdf#page=17)
+  class of Carraro and Salibra has a [mathematical reconstruction](output/pdf/TLCA-19.pdf#page=15)
   and a conditional Lean proof. Its model construction, effective procedures and
   Visser input remain external. The explicit terms avoid that product downset
   by the published transfer from products to filter typings.

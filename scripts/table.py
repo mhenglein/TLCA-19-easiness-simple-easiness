@@ -15,8 +15,10 @@ def check(lean, symbols, indexed):
     names = tuple(symbols)
     V = frozenset(names)
     paper = (ROOT / "paper/TLCA-19.tex").read_text()
-    tables = re.findall(r"\\begin\{longtable\}(.*?)\\end\{longtable\}", paper, re.S)
-    candidates = [t for t in tables if "· & " + " & ".join(names) + " " in t]
+    tables = re.findall(r"\\begin\{tabular\}(.*?)\\end\{tabular\}", paper, re.S)
+    tables = [t.replace(r"\(", "").replace(r"\)", "") for t in tables]
+    header = r"\cdot & " + " & ".join(names) + r" \\"
+    candidates = [t for t in tables if header in t]
     require(len(candidates) == 1, f"unique table for {symbols} in LaTeX")
     rows = [[cell.strip() for cell in line.strip()[:-2].split("&")]
             for line in candidates[0].splitlines() if "&" in line and line.strip().endswith(r"\\")]

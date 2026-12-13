@@ -41,7 +41,7 @@ The test for M uses b = top → a and a single atom a ~ a → (a → b).
 This makes the side condition on comparisons checkable directly. No claim
 about the validity of all three-atom presentations is needed.
 
-A001 is reconstructed on [page 17](../output/pdf/TLCA-19.pdf#page=17) with five explicit Lean inputs.
+A001 is reconstructed in [Appendix C](../output/pdf/TLCA-19.pdf#page=15) with five explicit Lean inputs.
 A002 is complete for the TLCA implication. The finite check and both reviews are
 recorded in reviews/README.md.
 
@@ -51,7 +51,7 @@ No. The fixed point inherits arbitrary type gain from Ω. Adding a fresh atom
 χ ~ χ → (top → Z) works for any requested Z. To reflect old comparisons, use
 opposite finite approximations in arrow domains and results. A single common
 substitution does not directly validate both directions of this recursive
-equation. See [page 14](../output/pdf/TLCA-19.pdf#page=14) for the induction. The five-value theory below also distinguishes M from I.
+equation. See [Appendix B.2](../output/pdf/TLCA-19.pdf#page=14) for the induction. The five-value theory below also distinguishes M from I.
 Thus the universal bound of A001 cannot hold for M.
 
 
@@ -80,7 +80,7 @@ for binary rules and avoids a logical dependency of Lean's general maximum lemma
 
 The same numerals admit symbolic tests for every graph pairing. This makes
 Berline and Salibra's graph-easiness theorem applicable to the **same sequence**.
-[The proof and worked examples](../output/pdf/TLCA-19.pdf#page=6) explain where this result enters.
+[The proof and worked examples](../output/pdf/TLCA-19.pdf#page=12) explain where this result enters.
 Formalizing graph-model existence and its soundness would remove the remaining
 input for that corollary. The constructive sequence proof is independent of it.
 
@@ -95,7 +95,7 @@ The five-value lower bound is specific to the certificate with h = (d d) z.
 
 General finite selection proves syntactic consistency. To realize the Scott
 sequence in a single filter model, specify the desired filter of Ω by the
-types of the targets in that same model. [The proof](../output/pdf/TLCA-19.pdf#page=1)
+types of the targets in that same model. [The proof](../output/pdf/TLCA-19.pdf#page=5)
 constructs a countable presentation using labels of justified entries.
 The old-type obstruction takes place in a separate, fixed one-atom theory.
 The graph-model and CS arguments remain separate conditional goals.
