@@ -3,7 +3,11 @@
 \usepackage{amsmath,amssymb,booktabs,longtable,array,calc,xcolor,hyperref,fancyhdr}
 \usepackage[no-math]{fontspec}
 \IfFontExistsTF{Georgia}{\setmainfont{Georgia}}{\setmainfont{Latin Modern Roman}}
-\IfFontExistsTF{Helvetica Neue}{\setsansfont{Helvetica Neue}}{\setsansfont{Latin Modern Sans}}
+% The macOS collection also contains bold italic. Pin the faces by PostScript name.
+\IfFontExistsTF{HelveticaNeue-Bold}{%
+  \setsansfont[UprightFont=HelveticaNeue,BoldFont=HelveticaNeue-Bold,
+    ItalicFont=HelveticaNeue-Italic,BoldItalicFont=HelveticaNeue-BoldItalic]{Helvetica Neue}%
+}{\setsansfont{Latin Modern Sans}}
 \IfFontExistsTF{Menlo}{\setmonofont[Scale=0.86]{Menlo}}{\setmonofont[Scale=0.86]{Latin Modern Mono}}
 \definecolor{deep}{HTML}{142E47}
 \definecolor{teal}{HTML}{00675F}

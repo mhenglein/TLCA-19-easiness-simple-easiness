@@ -113,6 +113,7 @@ SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted --outdir output/pdf paper/TLCA
 ```
 
 The [PDF](output/pdf/TLCA-19.pdf) uses Georgia, Helvetica Neue and Menlo on macOS.
+The source specifies the Helvetica Neue faces by PostScript name.
 Latin Modern is the fallback. Other fonts can change line and page breaks.
 To regenerate both files from the Markdown sections and the verification log,
 run `python3 scripts/paper.py` with Pandoc 3.11 and a cached Tectonic bundle.

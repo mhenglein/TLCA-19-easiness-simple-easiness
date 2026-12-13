@@ -107,3 +107,15 @@ and arrows, checks the abstractions and tests the old-type obstruction on
 all 14 sets for the original term and all 9 sets for the family.
 See [the finite results](../results/table.txt). Lean proves the result by induction
 on types independently of the script.
+
+## Paper and source checks
+
+The first independent rebuild used a different bold face from the same
+macOS font collection. Naming the Helvetica Neue faces explicitly fixed
+that variation. Two clean Tectonic builds then reproduced the published
+18-page PDF byte for byte on the same machine.
+
+The source archive contains all tracked files except itself. The checks
+compared every archived file and verified the hash of the Lean inputs against
+the kernel replay receipt. A separate checkout built the public library and
+imported the simultaneous theorem, both conventions and the individual witness.
