@@ -38,6 +38,20 @@ except itself. See the [build instructions](../README.md#reproduce) and
 | TLCA-19.pdf | `4876d327d10da8d18f26e36674bbbefd5de68681f052290239e821e9fbe166aa` |
 | TLCA-19-latex.zip | `8dba48d5ea95fa518c88fdc74019d2c5681a4ccbadab0a228fa2bb7a5a7e2bf0` |
 
+### Public verification
+
+The [manuscript commit](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/commit/5c6a387ed9b10a7196d8dc4cb2b9896f00e132d7)
+was published on public `main`. We matched all 60 GitHub files to the
+commit, checked 181 internal repository links and verified the page
+headings targeted by the PDF links. All 146 internal PDF links resolved.
+We downloaded the standalone ZIP from GitHub and used the README command
+to rebuild the public PDF byte for byte.
+
+Only `main` remained. There were no open issues or pull requests and no
+branch cleanup to perform. GitHub reported no workflow runs or check runs
+for this commit. Verification ran locally. The subsequent record update
+changes only this file and its copy in the full archive.
+
 ## Previous [19-page edition](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/commit/2efa906cff7f8a53cb0e14cd55bdf288d71b1ff6)
 
 13 December 2026. The [proof and paper revision](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/commit/6b8cc756e1b02a6f5d2fdcdeb18749c5c508145d)
