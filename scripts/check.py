@@ -21,6 +21,13 @@ KEY = {
     "closed_env", "filter_iff", "semantic_separation", "under_identity_not_simple",
     "Comparison.outside_bound", "Fresh.conservative", "Fresh.give_omega",
     "Fresh.give_M", "Fresh.stronger", "Reconstruction.conditional",
+    "Test.Unary.equation", "Test.Unary.impossible", "Test.block", "fixed_unsolvable",
+    "OmegaHead.cancel", "OmegaHead.gain", "fixed_reflects", "Family.witness",
+    "Family.separation", "Family.uniform_gain", "Family.beta_iff", "Family.run",
+    "Family.common", "Family.transfer", "EasyIn.diagonal", "EasyIn.distinct",
+    "Sequence.lookup_eq", "Sequence.congr", "Sequence.indexed", "Sequence.simultaneous",
+    "Sequence.distinct", "Sequence.separation", "Family.outside_bound",
+    "Comparison.survives", "Family.uniform_outside", "Graph.orthogonal", "Graph.conditional",
 }
 
 def require(condition, message):
@@ -93,7 +100,10 @@ def main():
                 f"exact audit failed: {sorted(set(actual) ^ set(expected))[:20]}")
         print(f"Exact empty axiom sets: {len(names)} source declarations")
         for name in ("separation", "M_unsolvable", "semantic_separation", "Fresh.stronger",
-                     "Comparison.outside_bound", "Reconstruction.conditional"):
+                     "Family.separation", "Family.beta_iff", "Family.uniform_gain", "Family.run",
+                     "Family.uniform_outside", "Sequence.separation", "Family.transfer",
+                     "Graph.orthogonal", "Graph.conditional", "Comparison.outside_bound",
+                     "Reconstruction.conditional"):
             print(f"  Easy19.{name} []")
         replay = run(stage, "lake", "env", "leanchecker", "--verbose", "Easy19")
         found = re.findall(r"^replaying (\S+)$", replay, re.M)

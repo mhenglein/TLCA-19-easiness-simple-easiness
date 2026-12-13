@@ -10,10 +10,6 @@ open Tm
 /-- A simple quotation for specifying a recognizer on syntax codes.
     The natural constructors are λz s.z and λz s.s n. The three syntax
     constructors select one of three handlers, passing encoded children. -/
-def number : Nat → Tm
-  | 0 => lam (lam (var 1))
-  | n+1 => lam (lam (app (var 0) (number n)))
-
 def quoteTerm : Tm → Tm
   | var i => lam (lam (lam (app (var 2) (number i))))
   | app p q => lam (lam (lam (app (app (var 1) (quoteTerm p)) (quoteTerm q))))

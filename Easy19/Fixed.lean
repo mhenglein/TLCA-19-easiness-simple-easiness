@@ -69,48 +69,40 @@ theorem HeadNormal.steps {t u} (h : HeadNormal t) (s : Steps False I t u) : Head
   | refl => exact h
   | cons p _ ih => exact ih (h.step p)
 
-inductive Spine : Tm → Prop where
-  | start : Spine M
-  | push {t} : Spine t → Spine (app omega t)
+/-- No contraction can cross the head of Ω followed by any list of arguments. -/
+inductive OmegaHead : Tm → Prop where
+  | start : OmegaHead omega
+  | push {t} (u) : OmegaHead t → OmegaHead (app t u)
 
 theorem omega_rigid {t} (s : Par False I omega t) : t = omega := by
   cases s.omega_cases with
   | inl h => exact h
   | inr h => exact h.2.1.elim
 
-theorem arm_body_rigid {t} (s : Par False I (app omega xx) t) : t = app omega xx := by
-  cases s with
-  | app p q => exact appEq (omega_rigid p) (Par.xx_rigid q)
-
-theorem D_rigid {t} (s : Par False I D t) : t = D := by
-  cases s with
-  | lam p => exact congrArg lam (arm_body_rigid p)
-
-theorem Spine.step {t u} (h : Spine t) (s : Par False I t u) : Spine u := by
+theorem OmegaHead.step {t u} (h : OmegaHead t) (s : Par False I t u) : OmegaHead u := by
   induction h generalizing u with
-  | start =>
+  | start => rw [omega_rigid s]; exact .start
+  | push _ h ih =>
     cases s with
-    | app p q => rw [D_rigid p, D_rigid q]; exact .start
-    | beta p q => rw [arm_body_rigid p, D_rigid q]; exact .push .start
-  | push _ ih =>
-    cases s with
-    | app p q => rw [omega_rigid p]; exact .push (ih q)
+    | app p _ => exact .push _ (ih p)
+    | beta => cases h
+    | replace bad => cases bad
 
-theorem Spine.steps {t u} (h : Spine t) (s : Steps False I t u) : Spine u := by
+theorem OmegaHead.steps {t u} (h : OmegaHead t) (s : Steps False I t u) : OmegaHead u := by
   induction s with
   | refl => exact h
   | cons p _ ih => exact ih (h.step p)
 
-theorem Spine.no_head {t} (h : Spine t) (n : HeadNormal t) : False := by
-  cases h with
-  | start =>
-    cases n with | body h => cases h with | more _ h => cases h
-  | push =>
-    cases n with | body h => cases h with | more _ h => cases h with | more _ h => cases h
+theorem OmegaHead.no_head {t} (h : OmegaHead t) (n : HeadNormal t) : False := by
+  induction h with
+  | start => cases n with | body h => cases h with | more _ h => cases h
+  | push _ _ ih => cases n with | body h => cases h with | more _ h => exact ih (.body h)
 
-theorem M_unsolvable : Unsolvable M := by
-  rintro ⟨t, h, eq⟩
-  obtain ⟨_, l, r⟩ := beta_join eq
-  exact (Spine.start.steps l).no_head (h.steps r)
+theorem fixed_unsolvable {H} (hc : Closed H) (h : OmegaHead H) : Unsolvable (fixTerm H) := by
+  rintro ⟨t, n, eq⟩
+  obtain ⟨_, l, r⟩ := beta_join ((fix_unfold hc).symm.trans eq)
+  exact ((OmegaHead.push _ h).steps l).no_head (n.steps r)
+
+theorem M_unsolvable : Unsolvable M := fixed_unsolvable omega_closed .start
 
 end Easy19

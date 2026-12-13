@@ -130,6 +130,6 @@ theorem under_identity_not_simple {w t} (h : UnderIdentity w t) : ¬ Pointwise w
   have typed := (e (Test.b.map i)).mpr ⟨top, .top, .right _ _⟩
   have le : Below U.rules top (Test.a.map i) := identity_inv U.valid (h U _ typed)
   have old := (cons.2 top Test.a).mpr le
-  exact Test.sound_below (w := w) old .m True.intro
+  exact Test.sound_below Test.first (w := w) old .m True.intro
 
 end Easy19

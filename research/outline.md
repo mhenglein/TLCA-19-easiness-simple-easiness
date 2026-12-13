@@ -37,7 +37,7 @@ Check the literature before any priority claim.
 ## Outcome and revisions
 
 The first three-atom sketch above was superseded before formalization.
-The final test uses b = top → a and a single atom a ~ a → (a → b).
+The test for M uses b = top → a and a single atom a ~ a → (a → b).
 This makes the side condition on comparisons checkable directly. No claim
 about the validity of all three-atom presentations is needed.
 
@@ -51,5 +51,35 @@ No. The fixed point inherits arbitrary type gain from Ω. Adding a fresh atom
 χ ~ χ → (top → Z) works for any requested Z. To reflect old comparisons, use
 opposite finite approximations in arrow domains and results. A single common
 substitution does not directly validate both directions of this recursive
-equation. See paper/gain.md for the induction. A different single-atom theory
-distinguishes M from I, so the universal bound of A001 cannot hold for M.
+equation. See paper/gain.md for the induction. The five-value theory below also distinguishes M from I.
+Thus the universal bound of A001 cannot hold for M.
+
+
+## A004. From one term to an explicit family
+
+The first working extension applied the fixed-point construction to Ω Δ P Δ.
+In the original test this head has the same type as Ω, since the three
+applications take its type through b and a and back to a → b.
+The middle argument can be arbitrary. The final construction uses just Ω P.
+The equation a ~ a → b gives Ω the type b. Thus Ω P has type a, which unfolds
+to the required arrow. This changes the table to five values. The same theory
+replaces the old, separate test for distinguishing M from I.
+
+A single head unfolding also shortens the unsolvability proof. An application
+headed by Ω keeps every argument position under beta reduction. Confluence
+therefore recovers the input of C(P) from equality of two codes.
+
+## A005. How much independence is possible?
+
+All closed inputs can receive the same result or the result of any fixed closed
+program. Beta-equivalent inputs must receive compatible answers. For independent
+answers use Scott numerals. The finite selector construction follows the idea of
+Manzonetto and Salibra. Eventual agreement proves consistency directly.
+The prefix theories need not be nested. The sum of the two thresholds suffices
+for binary rules and avoids a logical dependency of Lean's general maximum lemmas.
+
+The same numerals admit symbolic tests for every graph pairing. This makes
+Berline and Salibra's graph-easiness theorem applicable to the **same sequence**.
+[The proof and worked examples](../paper/family.md) explain where this result enters.
+Formalizing graph-model existence and its soundness would remove the remaining
+input for that corollary. The constructive sequence proof is independent of it.

@@ -2,29 +2,42 @@
 
 ## Verified directly
 
-The TLCA implication is false. The [closed witness](Easy19/Syntax.lean) is $D\,D$,
-where $D=\lambda x.\Omega\,(x\,x)$. The Lean proof includes consistency,
-unsolvability, the exact type and filter formulations, failure of exactness,
-and a constructive method to obtain any single requested type. It also gives
-a general obstruction and a separate EITT comparison against the identity.
+Carraro and Salibra answered TLCA 19 in 2012. We verified two direct
+constructions in Lean. The [original witness](paper/proof.md) is the small
+fixed point $M=Y\Omega$. The [extension](paper/family.md) takes the fixed
+point $C(P)=Y(\Omega\,P)$ for every closed $P$. In both formulas the Lean
+term has already taken the first head step of Curry's $Y$.
+
+- Both constructions give easy, unsolvable terms that fail simple easiness.
+  The family uses one atom, a shorter equation and a five-value table. The
+  six-value table still verifies $M$.
+- Any requested type can be given to the whole family in one conservative
+  extension. In one theory a single type separates $M$ and every $C(P)$ from $I$.
+- The code $C$ preserves and reflects beta equality on closed terms. A fixed
+  computable sequence of the codes admits arbitrary simultaneous closed targets
+  in one consistent theory per target sequence. The proof uses eventual agreement
+  of finite theories and has no graph-model or computability premise.
 
 Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-259 declarations in 14 modules, replayed each module, then replayed the
+324 declarations in 17 modules, replayed each module, then replayed the
 root and imports from an empty environment. All listed axiom sets are empty.
-The mathematical and Lean reviews were [independent internal checks](reviews/README.md).
+See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
 
-## Published proof and limits
+## External results and limits
 
-Carraro and Salibra already solved the problem. Their particular nonempty,
-beta-closed co-r.e. family has a [mathematical reconstruction](paper/reconstruction.md)
-and a conditional Lean proof. Its model construction, effective procedures and
-Visser input are not formalized here. These are not dependencies of the explicit proof.
-The filter-easiness corollary for $M$ uses the published model result for $\Omega$.
-No external review, priority determination or release has taken place.
+- **Graph models.** Lean checks the orthogonal tests distinguishing all Scott
+  numerals. Graph easiness of the same sequence uses Berline and Salibra's
+  Theorem 37. [GraphInput](Easy19/Graph.lean) includes the graph-model existence
+  step and the soundness and nontriviality of the resulting theories.
+- **The published separation.** The particular nonempty beta-closed co-r.e.
+  class of Carraro and Salibra has a [mathematical reconstruction](paper/reconstruction.md)
+  and a conditional Lean proof. Its model construction, effective procedures and
+  Visser input remain external. The explicit terms avoid that product downset
+  by the published transfer from products to filter typings.
+- **Filter models.** The filter-easiness corollary for $M$ uses the published
+  model result for $\Omega$. The direct separation and the sequence consistency
+  theorem rely on none of these external model results.
 
-## Research record
-
+No external peer review or priority determination has taken place.
 See [claims](research/claims.md), [route history](research/outline.md) and
-[primary sources](sources/README.md). A separate possible project is full verification
-of the published family. A first step would formalize finitary membership proofs
-and prove that retaining all tokens in a proof suffices for restriction and transfer.
+[primary sources](sources/README.md).

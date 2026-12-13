@@ -86,3 +86,26 @@ this change. Reflection and preservation are required for every old pair.
   No exact prior Lean proof surfaced to pin or replay. Indexing, private work,
   alternate names, inaccessible sources and the limited search prevent any
   inference of priority from these negative searches.
+
+## Prior work on sequences
+
+- Chantal Berline and Antonino Salibra, [*Easiness in graph models*](https://doi.org/10.1016/j.tcs.2005.11.005)
+  (TCS 354, 2006, 4–23). In the [HAL manuscript](https://hal.science/hal-00003751v2/document),
+  see §2.2 for interpretation, §5.1 for flattening, Definitions 32–33 for orthogonal
+  systems of representatives, and Theorem 37 and Corollary 38 for graph easiness.
+  Their result works for any sequence with the required representatives. We use
+  this general theorem with the [tests for Scott numerals](../Easy19/Graph.lean).
+  Corollary 38 itself uses a different sequence of projections.
+- Giulio Manzonetto and Antonino Salibra, [*From λ-calculus to universal algebra and back*](https://doi.org/10.1007/978-3-540-85238-4_39)
+  (MFCS 2008, LNCS 5162, 479–490). See Lemma 5 and its proof in the
+  [authors' PDF](https://www.irif.fr/~gmanzone/papers/mfcs08.pdf). They use
+  Church numerals, finite selection and compactness for a consistent recursively
+  enumerable base theory. We specialize to ordinary beta, assume a specified
+  easy head, construct finite lookups for Scott numerals and prove consistency
+  by eventual agreement. No choice or compactness theorem is used in Lean.
+
+The sequence search covered easy sets, simultaneous equations, independent
+assignments, easy sequences and graph models. Prior work already gives easy
+sequences. The extra conclusions here concern failure of simple easiness at
+every position, the explicit fixed-point construction, and the same inputs in
+the two arguments. These checks do not settle novelty.

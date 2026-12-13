@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Typeset the three mathematical notes with Pandoc and cached Tectonic."""
+"""Typeset the proof and its extensions with Pandoc and cached Tectonic."""
 from pathlib import Path
 import os
 import re
@@ -12,22 +12,29 @@ tmp.mkdir(parents=True, exist_ok=True)
 out.mkdir(parents=True, exist_ok=True)
 stem = "TLCA-19"
 parts = []
-for note in ["proof", "gain", "reconstruction"]:
+for note in ["proof", "family", "gain", "reconstruction"]:
     md = (root / "paper" / (note + ".md")).read_text()
     md = re.sub(r"\[([^\]]+)\]\((?!https?://)[^)]+\)", r"\1", md)
+    if note == "family":
+        md = md.replace("## 4. A graph-model", "\\clearpage\n\n## 4. A graph-model")
     parts.append(md)
 body = "\n\n\\clearpage\n\n".join(parts)
-body += """
+log = (root / "results/replay.txt").read_text()
+counts = re.search(r"Clean source-only build: (\d+) modules\nExact empty axiom sets: (\d+) source declarations", log)
+if not counts or not log.endswith("PASS\n"):
+    raise SystemExit("A successful replay log is required")
+modules, declarations = counts.groups()
+body += f"""
 
 ## Verification record
 
 The local project uses Lean 4.33.1 with no package dependencies.
-The clean run checked 259 source declarations in 14 modules with empty axiom lists,
+The clean run checked {declarations} source declarations in {modules} modules with empty axiom lists,
 then replayed the modules and their imports in Lean's kernel. Two internal reviewers
 checked mathematical and formal details. This is a local research note.
 
 Run `python3 scripts/check.py` for the clean replay and `python3 scripts/table.py`
-for the independent finite calculation. The source archive contains the definitions,
+for both finite checks. The source archive contains the definitions,
 the full proof scripts and the separate conditional product argument.
 """
 

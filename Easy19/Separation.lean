@@ -16,26 +16,44 @@ theorem fixed_forces {A : Type} {R : Rules A} {H : Tm} {a b}
   have g : Has R emptyBasis (arm H) (arr q b) := .intro (.elim (arrow _) body)
   exact .elim g (.pair x f)
 
-/-- One expansion a ~ a → c gives Ω any prescribed type c. -/
+/-- One expansion a ~ a → c gives Δ the type a and Ω the type c. -/
+theorem delta_atom {A : Type} {R : Rules A} {a c}
+    (out : Below R a (arr a c)) (back : Below R (arr a c) a)
+    (Γ : Basis A) : Has R Γ delta a := by
+  have v : Has R (push a Γ) (.var 0) a := .var 0
+  exact .weaken (.intro (.elim (.weaken v out) v)) back
+
 theorem omega_arrow {A : Type} {R : Rules A} {a c}
     (out : Below R a (arr a c)) (back : Below R (arr a c) a)
-    (Γ : Basis A) : Has R Γ omega c := by
-  have v : Has R (push a Γ) (.var 0) a := .var 0
-  have d : Has R Γ delta (arr a c) := .intro (.elim (.weaken v out) v)
-  exact .elim d (.weaken d back)
+    (Γ : Basis A) : Has R Γ omega c :=
+  let d := delta_atom out back Γ
+  .elim (.weaken d out) d
 
 namespace Test
 
-theorem forced {w} (U : EITT w) (i : Unit → U.Name)
-    (cons : Conservative (rules w) U.rules i)
-    (h : Has U.rules emptyBasis M (a.map i)) : Has U.rules emptyBasis M (b.map i) := by
-  have out : Below (rules w) a (arr a (arr a b)) := .unfoldAt ()
-  have back : Below (rules w) (arr a (arr a b)) a := .foldAt ()
-  exact fixed_forces (H := omega)
-    (omega_arrow ((cons.2 _ _).mp out) ((cons.2 _ _).mp back)) h
+/-- One local test works for any head with the certified bound and the forced arrow. -/
+theorem block {W T r H} (k : Certificate (W := W) T r) (w : Version)
+    (e : ∀ ρ, Eval T ρ H k.h)
+    (ty : ∀ (U : EITT w) (i : Unit → U.Name),
+      Below U.rules (a.map i) ((arr a r).map i) →
+      Below U.rules ((arr a r).map i) (a.map i) →
+      ∀ Γ, Has U.rules Γ H ((arr a b).map i)) :
+    ¬ CanExtend (singleTheory w r) (fixTerm H) a := by
+  apply obstruction (singleTheory w r) a b _ (old_gap k e)
+  intro U i cons
+  exact fixed_forces (ty U i ((cons.2 a (arr a r)).mp (.unfoldAt ()))
+    ((cons.2 (arr a r) a).mp (.foldAt ())))
 
 theorem impossible (w : Version) : ¬ CanExtend (base w) M a :=
-  obstruction (base w) a b (forced (w := w)) (old_gap (w := w))
+  block first w (eval_omega first) (fun _ _ out back => omega_arrow out back)
+
+theorem Unary.impossible (w : Version) (P : Tm) :
+    ¬ CanExtend (singleTheory w b) (fixTerm (.app omega P)) a := by
+  apply block Unary.cert w (Unary.head P)
+  intro U i out back Γ
+  have h : Has U.rules Γ (.app omega P) (a.map i) :=
+    .elim (omega_arrow out back Γ) .top
+  exact .weaken h out
 
 end Test
 

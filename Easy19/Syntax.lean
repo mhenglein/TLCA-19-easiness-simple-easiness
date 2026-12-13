@@ -170,6 +170,11 @@ theorem sub_plug (s : Nat → Tm) (t u : Tm) :
     exact (sr (s i) (s := single (sub s u)) (r := Nat.succ) (p := var) (fun _ => rfl)).trans
       (sub_vars _ (fun _ => rfl))
 
+/-- Scott numerals, used for sequences and for the syntax quotation. -/
+def number : Nat → Tm
+  | 0 => lam (lam (var 1))
+  | n+1 => lam (lam (app (var 0) (number n)))
+
 def I := lam (var 0)
 def K := lam (lam (var 1))
 def F := lam (lam (var 0))

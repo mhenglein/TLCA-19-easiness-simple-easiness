@@ -5,16 +5,16 @@ These are internal reviews. No author, referee or other external reviewer was co
 The reviewers inspected the mathematics and code. The main session ran the compiled
 checks recorded [here](../results/replay.txt).
 
-## Mathematical review
+## Mathematical review of the original result
 
 - The reviewer independently worked through the exactness obstruction, the derivation
   of $M:b$ from $M:a$, the six-value table and the invariant for every old type.
   They confirmed the one-atom presentation. The symbol $b$ must denote $\top\to a$
   in this construction.
 - They required a restricted soundness proof for the two needed abstraction rows.
-  [Test.lean](../Easy19/Test.lean) supplies it through `Eval`, `sound_has` and `eval_M`.
+  [Test.lean](../Easy19/Test.lean) supplies it through `Eval`, `sound_has` and the generalized `eval_fix`.
   Nobody assumes a finite model of all lambda terms.
-- In a second pass they checked the second theory, the polarity and index choices in
+- In a second pass they checked the original comparison theory, the polarity and index choices in
   the fresh extension, and the proof that saturating the edge list preserves order.
   They distinguished the universal EITT bound from the separate product-transfer input.
 - They reviewed all three mathematical notes, including the calculation with $K,I$
@@ -23,7 +23,7 @@ checks recorded [here](../results/replay.txt).
   external product transfer. We do not classify $M$ as mute or root-active. Its
   unfolded form has a looping term on the left of an application.
 
-## Lean review
+## Lean review of the original result
 
 - The first pass inspected substitution, diamond, the overlap at $\Omega$, consistency,
   application generation, the finite proof, conservativity and exactness.
@@ -40,10 +40,38 @@ checks recorded [here](../results/replay.txt).
   formalization and the intended mathematical definitions remains a human-review question.
   The kernel replay uses Lean's own kernel, not an independently implemented kernel.
 
+## Extension to a sequence
+
+The mathematics reviewer independently checked the following points.
+
+- In the five-value table, the interpretations of $a$, $b$ and $a\to b$ are
+  $\{d,z\}$, $\{o,z\}$ and $\{d,z\}$. The two abstraction rows and the extreme
+  values give the required bounds. The arbitrary argument inherits the bound
+  $z$ because every type contains it. This does not assign a value to every
+  lambda term in a finite model.
+- The derivation of $\Omega\,P:a\to b$ uses only the old atom equation and
+  universal typing of $P$. The fixed-point rule then gives the forced extra type.
+- The finite lookups select the requested targets. Eventual agreement is stable
+  under substitution and binary rules. Any equality of the two projections would
+  already hold in a consistent finite stage.
+- Each symbolic token for the Scott numerals has only finite argument sets.
+  Its flattening is the one used by Berline and Salibra. The singleton application
+  case uses injectivity. The transfer needs the same graph model to satisfy all
+  equations. Theorem 37 in the HAL manuscript provides that simultaneous result.
+  The graph-model input remains explicit in [Graph.lean](../Easy19/Graph.lean).
+
+The Lean reviewer checked the `Eval.any` bound, cancellation of applications
+headed by $\Omega$, and the quantifiers in `EasyIn`. One relation has to satisfy
+all equations for each given target sequence. The reviewer checked that
+`GraphInput` is external and verified the final [sequence statement](../Easy19/Sequence.lean)
+after the two named definitions were added explicitly. The primary session
+ran the compiler and verifier. These reviews did not independently replay Lean.
+
 ## Checks beyond review
 
-The [table checker](../scripts/table.py) reads the printed rows and compares them
-with the Lean rows. It independently calculates the closure of the sets interpreting
-$\top$ and $a$ under meet and arrow, checks both abstraction identities, and tests
-the old-type obstruction on all 14 resulting sets. See the [results](../results/table.txt).
-The proof by induction in Lean remains valid without this script.
+The [table checker](../scripts/table.py) compares both printed tables with
+the Lean rows. It independently closes the type interpretations under meets
+and arrows, checks the abstractions and tests the old-type obstruction on
+all 14 sets for the original term and all 9 sets for the family.
+See [the finite results](../results/table.txt). Lean proves the result by induction
+on types independently of the script.

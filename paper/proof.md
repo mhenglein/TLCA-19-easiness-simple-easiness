@@ -17,7 +17,7 @@ of $M$ together with $a$ cannot explain this second type.
 [Carraro and Salibra](https://doi.org/10.1051/ita/2012005) answered the TLCA question in 2012,
 following their 2010 announcement. They obtain a nonempty co-r.e. family by an intersection
 argument. This note gives a direct construction and a stronger test of what the term can do.
-A second type test excludes the universal bound used in their proof. No claim of first discovery is made
+The [family extension](family.md) gives a sequence with independent targets. No claim of first discovery is made
 for this construction. See the [published argument](reconstruction.md) and [source notes](../sources/README.md).
 
 ## 1. What the question asks
@@ -115,11 +115,13 @@ The least theory adding $L_H=P$ is contained in that consistent theory. Thus $L_
 Take $H=\Omega$. This also gives a worked instance. To identify $M$ with $I=\lambda x.x$,
 add $\Omega=\lambda u.I$. The reduction above gives $M=I$ while $K$ and $F$ remain distinct.
 
-Every ordinary beta reduct of $M$ consists of zero or more applications of $\Omega$
-to $M$ on the right, for example $\Omega\,(\Omega\,M)$. None is a head normal form.
-Every reduct of a head normal form keeps its leading lambdas and head variable.
-Only its arguments can reduce. If $M$ were beta-convertible to a head normal form,
-confluence would give a common reduct. The two shapes exclude this. [Fixed.lean](../Easy19/Fixed.lean) proves this separately.
+For unsolvability, unfold once. Every reduct of $\Omega\,M$ has the form
+$\Omega\,R$. The head loop is rigid and no beta step can contract the outer
+application. Every reduct of a head normal form still has its leading lambdas
+and head variable. If $M$ were beta-convertible to a head normal form,
+confluence would give a common reduct of that form and $\Omega\,M$.
+The two shapes exclude this. [Fixed.lean](../Easy19/Fixed.lean) proves the
+same argument with any number of arguments after $\Omega$.
 
 ## 3. A criterion for failure of exactness
 

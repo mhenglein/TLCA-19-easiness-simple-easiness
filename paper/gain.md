@@ -88,28 +88,27 @@ The ability to acquire arbitrary types alone would classify this term incorrectl
 
 ## 4. A different test from the published one
 
-In a second one-atom theory put $a\sim a\to(\top\to b)$, still with $b=\top\to a$.
-Now $\Omega:\top\to b$, hence $M:b$. But $I:b$ would force $\top\le a$
-by inversion for a typed abstraction.
+Reuse the five-value theory from the [family proof](family.md), with
+$a\sim a\to b$ and $b=\top\to a$. Now $\Omega:b$, hence $M:a$.
+But $I:a$ would give $I:a\to b$, and therefore $a\le b$ by inversion for
+a typed abstraction. The table excludes this since $d$ is in $a$ and outside $b$.
+Both conclusions survive in any conservative extension.
 
 For the inversion, fix an input $P$ and a filter $X$. Test an arrow $U\to V$
 by $P\le U\Rightarrow V\in X$. Test a meet by both components and an atom by its
 expansion. The universal type passes. Induction shows that passing is preserved by
 moving up the preorder. Atomic comparisons use the branch matches. With $X$ the
 body typings under $x:P$, induction on an abstraction typing shows that its type
-passes. Specialize to $I$ and $P=\top$. Thus $I:\top\to a$ implies $x:\top\vdash x:a$,
-which gives $\top\le a$.
+passes. Specialize to $I$ and $P=a$. Thus $I:a\to b$ implies
+$x:a\vdash x:b$, which gives $a\le b$.
 
-To exclude that inequality, assign true to $\top$, false to $a$, conjunction to
-meets and the truth value of the result to an arrow. Both sides of the atom equation
-have value false. Every generating inequality preserves truth. This rules out
-$\top\le a$.
-
-So the type set of $M$ is not contained in that of $I$ in every EITT.
-Lean checks [this statement](../Easy19/Comparison.lean) directly.
-Combining the filter interpretation with Carraro and Salibra's Proposition 5.6
-and Lemma 8.1 puts $M$ outside their product downset. Lean proves this last step
-conditional on the [published transfer argument](reconstruction.md).
+Finally use a single extension granting $a$ to every $C(P)$. The very same
+type in the same theory distinguishes $M$ and every $C(P)$ from $I$.
+Lean checks [the original comparison](../Easy19/Comparison.lean) and
+[the uniform conclusion](../Easy19/Family.lean) directly.
+Combining these facts with Carraro and Salibra's Proposition 5.6 and Lemma 8.1
+puts all these closed terms outside their product downset. This last inference
+uses the [published transfer argument](reconstruction.md).
 
 ## 5. A consequence for classes of models
 
