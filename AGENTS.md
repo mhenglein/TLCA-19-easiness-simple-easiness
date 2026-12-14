@@ -65,3 +65,13 @@ or maintain a competing paper in a second format.
    Retire redundant formats only after preserving unique content and links.
 5. Publishing here does not authorize journal or preprint submission, contact
    with researchers, changes in authorship or changes to other projects.
+
+## Branch hygiene
+
+After integration into `main`, verify that the worker branch's HEAD is merged
+(or its commits are fully incorporated), then delete the remote branch
+immediately (`git push origin --delete <branch>`, or let GitHub delete it on PR
+merge). When a stacked chain of branches is integrated or superseded by a newer
+tip, retire the intermediate branches too so remote branch counts stay small.
+Never delete a branch with unmerged commits or an active, unreleased owner
+claim unless its contents have been explicitly archived or superseded.
