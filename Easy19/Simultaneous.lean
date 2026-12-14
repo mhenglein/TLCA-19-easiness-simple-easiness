@@ -97,15 +97,7 @@ theorem unindexed (H : Tm) (w : Version) (c : Ty (Name (single H))) :
   have h : Has (system W).rules emptyBasis omega c ↔
       Gen (system W).rules (Has (system W).rules emptyBasis H) c :=
     realization W c
-  have collapse : ∀ {d}, Gen (system W).rules (Has (system W).rules emptyBasis H) d →
-      Has (system W).rules emptyBasis H d := by
-    intro d hd
-    induction hd with
-    | all => exact .top
-    | seed m => exact m
-    | meet _ _ l k => exact .pair l k
-    | up _ le l => exact .weaken l le
-  exact ⟨fun e => retype forward (collapse (h.mp (retype backward e))),
+  exact ⟨fun e => retype forward ((h.mp (retype backward e)).into (type_filter _ _ _) (fun _ d => d)),
     fun e => retype forward (h.mpr (.seed (retype backward e)))⟩
 
 end Easy19.Simultaneous

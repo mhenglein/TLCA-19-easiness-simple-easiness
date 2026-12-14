@@ -42,6 +42,15 @@ inductive Gen (R : Rules A) (X : Ty A → Prop) : Ty A → Prop where
 theorem gen_filter (R : Rules A) (X) : IsFilter R (Gen R X) :=
   ⟨.all, Gen.meet, Gen.up⟩
 
+/-- The least filter containing the specified generators. -/
+theorem Gen.into {W X : Ty A → Prop} {c} (d : Gen R W c)
+    (f : IsFilter R X) (seed : ∀ b, W b → X b) : X c := by
+  induction d with
+  | all => exact f.all
+  | seed h => exact seed _ h
+  | meet _ _ l k => exact f.meet l k
+  | up _ le l => exact f.up l le
+
 /-- At a lambda, evaluate the body at each compact argument ↑a, then
     generate a filter from the corresponding arrows. -/
 def denote (R : Rules A) : Tm → Basis A → Ty A → Prop
@@ -113,6 +122,10 @@ theorem Has.locality {Γ t c n} (h : Has R Γ t c) (sc : Scoped n t)
   | elim _ _ l r => exact .elim (l sc.1 Δ eq) (r sc.2 Δ eq)
   | pair _ _ l r => exact .pair (l sc Δ eq) (r sc Δ eq)
   | weaken _ sub ih => exact .weaken (ih sc Δ eq) sub
+
+theorem Has.closed_basis {Γ t c} (h : Has R Γ t c) (hc : Closed t) (Δ : Basis A) :
+    Has R Δ t c :=
+  h.locality hc Δ (fun i hi => False.elim (Nat.not_lt_zero i hi))
 
 def inEnv (R : Rules A) (ρ : Nat → Ty A → Prop) (t : Tm) (c : Ty A) :=
   ∃ Γ : Basis A, (∀ i, ρ i (Γ i)) ∧ Has R Γ t c

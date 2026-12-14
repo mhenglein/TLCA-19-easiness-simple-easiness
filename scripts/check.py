@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "4.33.1"
 REVISION = "819816b2e0a3bf405af45ae5c7af2491d8f5bee6"
 KEY = {
+    "Has.transport", "CanExtend.explain", "Gen.into", "BetaCong.fixed_const",
+    "Readout.step_zero", "Readout.step_succ", "Readout.select", "Readout.head",
+    "Successor.gap", "Successor.collapse", "Successor.obstruction", "FilterEasy.fixed",
+    "Simultaneous.uniform_failure", "Simultaneous.Combined", "Simultaneous.combined",
+    "Simultaneous.Assignments.combined", "Prior.heads", "Prior.combined",
     "theory_iff", "consistency_test", "Par.diamond", "omega_easy", "fixed_easy",
     "M_easy", "M_unsolvable", "application_generation", "obstruction",
     "Test.valid", "Test.sound_has", "Test.old_gap", "Test.impossible",
@@ -112,7 +117,16 @@ def main():
         require(sorted(actual) == sorted(expected),
                 f"exact audit failed: {sorted(set(actual) ^ set(expected))[:20]}")
         print(f"Exact empty axiom sets: {len(names)} source declarations")
-        for name in ("Simultaneous.separation", "Simultaneous.semantic", "Simultaneous.both",
+        contracts = ROOT / "scripts/Contracts.lean"
+        shutil.copyfile(contracts, stage / contracts.name)
+        print("Contract SHA-256", hashlib.sha256((stage / contracts.name).read_bytes()).hexdigest())
+        run(stage, "lake", "env", "lean", contracts.name)
+        print("Checked both combined signatures, fixed points, graph and product premises")
+        print("Checked Easy19 dependencies: direct via Registry, conditional via ADL22Omega")
+        print("Both use Readout.select and Successor.collapse, neither uses Easy19.Test")
+        for name in ("Simultaneous.combined", "Simultaneous.uniform_failure", "FilterEasy.fixed",
+                     "Successor.collapse", "Readout.select", "Readout.head", "Prior.heads", "Prior.combined",
+                     "Simultaneous.separation", "Simultaneous.semantic", "Simultaneous.both",
                      "Simultaneous.separates_projections", "Simultaneous.assignment", "Simultaneous.environment",
                      "Simultaneous.example_targets", "Simultaneous.original", "Simultaneous.family",
                      "Prior.continuous", "Prior.read", "Prior.assignments", "Prior.consequence", "Prior.sequence",
@@ -132,6 +146,8 @@ def main():
         fresh = run(stage, "lake", "env", "leanchecker", "--verbose", "--fresh", "Easy19")
         require("replaying Easy19 with --fresh" in fresh, f"fresh replay not confirmed: {fresh}")
         print("Fresh kernel replay: Easy19 and its imports")
+        require(contracts.read_bytes() == (stage / contracts.name).read_bytes(),
+                "contract changed during replay")
         require(all(f.read_bytes() == (stage / f.relative_to(ROOT)).read_bytes() for f in files),
                 "source or manifest changed during replay")
     print("PASS")

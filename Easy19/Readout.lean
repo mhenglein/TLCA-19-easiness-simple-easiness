@@ -1,4 +1,4 @@
-import Easy19.Sequence
+import Easy19.FilterTheory
 
 namespace Easy19.Readout
 
@@ -57,6 +57,20 @@ theorem observe_filter {w} (v : Valid w R) {p : Ty A} {X : Ty A → Prop}
   · intro a b h le
     exact observe_mono v p f le h
 
+/-- Scott successor with the argument already substituted under the binders. -/
+def step (t : Tm) := lam (lam (app (var 0) t))
+
+theorem step_zero {w} {R : Rules A} {a : Ty A} {t Γ} (v : Valid w R)
+    (h : Has R Γ (step t) (tag a 0)) : Below R top a := by
+  obtain ⟨_, f, _⟩ := application_generation (lam_inv v (lam_inv v h))
+  exact top_arrow v (var_inv f)
+
+theorem step_succ {w} {R : Rules A} {a : Ty A} {t Γ i} (v : Valid w R)
+    (h : Has R Γ (step t) (tag a (i+1))) :
+    Below R top a ∨ Has R (push (arr (tag a i) a) (push top Γ)) t (tag a i) := by
+  obtain ⟨_, f, x⟩ := application_generation (lam_inv v (lam_inv v h))
+  exact (output_or v (var_inv f)).imp_right (fun le => x.weaken le)
+
 theorem number_tag {w} {R : Rules A} {a : Ty A}
     (v : Valid w R) (bad : ¬ Below R top a) (i j : Nat) (Γ : Basis A) :
     Has R Γ (number j) (tag a i) ↔ i = j := by
@@ -66,13 +80,7 @@ theorem number_tag {w} {R : Rules A} {a : Ty A}
     · intro h
       cases j with
       | zero => rfl
-      | succ j =>
-        have h₁ := lam_inv v h
-        have h₂ := lam_inv v h₁
-        obtain ⟨p, f, _⟩ := application_generation h₂
-        have le := var_inv f
-        change Below R top (arr p a) at le
-        exact False.elim (bad (top_arrow v le))
+      | succ j => exact False.elim (bad (step_zero v h))
     · intro h
       cases h
       change Has R Γ (lam (lam (var 1))) (arr a (arr top a))
@@ -81,25 +89,9 @@ theorem number_tag {w} {R : Rules A} {a : Ty A}
     constructor
     · intro h
       cases j with
-      | zero =>
-        have h₁ := lam_inv v h
-        have h₂ := lam_inv v h₁
-        have le := var_inv h₂
-        change Below R top a at le
-        exact False.elim (bad le)
+      | zero => exact False.elim (bad (var_inv (lam_inv v (lam_inv v h))))
       | succ j =>
-        have h₁ := lam_inv v h
-        have h₂ := lam_inv v h₁
-        obtain ⟨p, f, x⟩ := application_generation h₂
-        have le := var_inv f
-        change Below R (arr (tag a i) a) (arr p a) at le
-        have out := output_or v le
-        cases out with
-        | inl htop => exact False.elim (bad htop)
-        | inr hp =>
-          have xtag := x.weaken hp
-          have eq := (ih j _).mp xtag
-          exact congrArg Nat.succ eq
+        exact congrArg Nat.succ ((ih j _).mp ((step_succ v h).resolve_left bad))
     · intro h
       cases h
       change Has R Γ (lam (lam (app (var 0) (number i))))
@@ -111,9 +103,59 @@ theorem number_tag {w} {R : Rules A} {a : Ty A}
 theorem beta_has {R : Rules A}
     (b : BetaCong (fun s t => ∀ Γ c, Has R Γ s c ↔ Has R Γ t c))
     {s t : Tm} (e : Beta s t) (Γ : Basis A) (c : Ty A) :
-    Has R Γ s c ↔ Has R Γ t c := by
-  let ci : Closed I := Nat.zero_lt_succ _
-  exact e.minimal ci ci b (b.refl I) Γ c
+    Has R Γ s c ↔ Has R Γ t c :=
+  beta_in b e Γ c
+
+/-- Upper bound on the generators, allowing any proper marker. -/
+def permitted (R : Rules A) (V : Nat → Tm) (d : Ty A) :=
+  Below R top d ∨ ∃ i a b, ¬ Below R top a ∧ Has R emptyBasis (V i) b ∧
+    Below R (arr (tag a i) b) d
+
+/-- The same observation reads both the direct request and the ADL predicate.
+    Each route supplies the lower inclusion using its own generators. -/
+theorem select {R : Rules A} {w V} (v : Valid w R) (n : ∀ i, Closed (V i))
+    (upper : ∀ d, Has R emptyBasis omega d → Gen R (permitted R V) d)
+    (lower : ∀ i b, Has R emptyBasis (V i) b → Has R emptyBasis (app omega (number i)) b)
+    (i : Nat) : FilterTheory.eqn R (app omega (number i)) (V i) := by
+  intro Γ c
+  constructor
+  · intro d
+    obtain ⟨p,f,u⟩ := application_generation d
+    have test := observe_filter v (p := p) (type_filter R Γ (V i))
+    have safe : ∀ b, permitted R V b → Observe R p (Has R Γ (V i)) b := by
+      intro b h
+      cases h with
+      | inl le => exact test.up test.all le
+      | inr h =>
+        obtain ⟨j,a,B,bad,t,le⟩ := h
+        apply test.up _ le
+        intro sub
+        cases (number_tag v bad j i Γ).mp (u.weaken sub)
+        exact t.basis (fun _ => .all _)
+    exact (upper _ (f.closed_basis omega_closed emptyBasis)).into test safe (.refl _)
+  · intro d
+    exact (lower i c (d.closed_basis (n i) emptyBasis)).basis (fun _ => .all _)
+
+/-- The direct generators give precisely the constant function λx.Nᵢ at sᵢ. -/
+theorem head {w} {R : Rules A} {a : Ty A} {N : Nat → Tm}
+    (v : Valid w R) (bad : ¬ Below R top a) (n : ∀ i, Closed (N i))
+    (exactOmega : ∀ c, Has R emptyBasis omega c ↔
+      Gen R (fun z => ∃ i B, Has R emptyBasis (N i) B ∧ z = seed a i B) c)
+    (i : Nat) : FilterTheory.eqn R (app omega (number i)) (lam (N i)) := by
+  let V := fun j => lam (N j)
+  apply select (V := V) v (fun j => Scoped.weaken (n j)) _ _ i
+  · intro c h
+    apply ((exactOmega c).mp h).into (gen_filter _ _)
+    rintro _ ⟨j,b,t,rfl⟩
+    exact .seed (.inr ⟨j,a,arr top b,bad,.intro (t.basis (fun _ => .all _)),.refl _⟩)
+  · intro j c h
+    have g := h.denote
+    change Gen R (fun z => ∃ p b, z = arr p b ∧ denote R (N j) (push p emptyBasis) b) c at g
+    apply g.into (type_filter _ _ _)
+    rintro _ ⟨p,b,rfl,t⟩
+    have u := (denote_has t).closed_basis (n j) emptyBasis
+    have f := (exactOmega (seed a j b)).mpr (.seed ⟨j,b,u,rfl⟩)
+    exact .weaken (.elim f ((number_tag v bad j j _).mpr rfl)) (.arrow (.all _) (.refl _))
 
 theorem read {A : Type} {w : Version} {R : Rules A} {a : Ty A}
     {N : Nat → Tm} (v : Valid w R) (bad : ¬ Below R top a)
@@ -122,56 +164,8 @@ theorem read {A : Type} {w : Version} {R : Rules A} {a : Ty A}
     (exactOmega : ∀ c, Has R emptyBasis omega c ↔
       Gen R (fun z => ∃ i B, Has R emptyBasis (N i) B ∧ z = seed a i B) c)
     (i : Nat) (Γ : Basis A) (c : Ty A) :
-    Has R Γ (Sequence.E i) c ↔ Has R Γ (N i) c := by
-  let H : Tm := app omega (number i)
-  constructor
-  · intro hE
-    have unfold : Beta (Sequence.E i) (app H (Sequence.E i)) := by
-      change Beta (fixTerm H) (app H (fixTerm H))
-      exact Theory.lift (.refl I) (fix_unfold
-        (H := H) ⟨omega_closed, Sequence.closed_number i⟩)
-    have hfixed := (beta_has beta unfold Γ c).mp hE
-    obtain ⟨q, hH, harg⟩ := application_generation hfixed
-    obtain ⟨p, hO, hnum⟩ := application_generation hH
-    have hO0 := hO.locality omega_closed emptyBasis
-      (fun k hk => False.elim (Nat.not_lt_zero k hk))
-    have fy : IsFilter R (Observe R q (Has R Γ (N i))) :=
-      observe_filter v (p := q) (type_filter R Γ (N i))
-    have good : ∀ d, Gen R (fun z =>
-        ∃ k B, Has R emptyBasis (N k) B ∧ z = seed a k B) d →
-        Observe R p (Observe R q (Has R Γ (N i))) d := by
-      intro d gd
-      induction gd with
-      | all => exact True.intro
-      | seed hs =>
-        obtain ⟨k, B, hB, rfl⟩ := hs
-        change Below R p (tag a k) →
-          Observe R q (Has R Γ (N i)) (arr top B)
-        intro hp
-        have htag := hnum.weaken hp
-        have eq := (number_tag v bad k i Γ).mp htag
-        subst k
-        have hBΓ := hB.basis (Δ := Γ) (fun _ => .all _)
-        intro hq
-        exact hBΓ
-      | meet l r il ir => exact ⟨il, ir⟩
-      | up h le ih => exact observe_mono v p fy le ih
-    have hg := good _ (exactOmega _ |>.mp hO0)
-    exact hg (.refl _) (.refl _)
-  · intro hN
-    have hN0 := hN.locality (n i) emptyBasis
-      (fun k hk => False.elim (Nat.not_lt_zero k hk))
-    have hs : Gen R (fun z =>
-        ∃ k B, Has R emptyBasis (N k) B ∧ z = seed a k B) (seed a i c) :=
-      .seed ⟨i, c, hN0, rfl⟩
-    have hO0 := (exactOmega _).mpr hs
-    have hE0 : Has R emptyBasis (fixTerm H) c := by
-      apply fixed_forces (H := H) (a := top) (b := c)
-      · intro Δ
-        have hO := hO0.basis (Δ := Δ) (fun _ => .all _)
-        have hnum := (number_tag v bad i i Δ).mpr rfl
-        exact .elim hO hnum
-      · exact .top
-    exact hE0.basis (Δ := Γ) (fun _ => .all _)
+    Has R Γ (Sequence.E i) c ↔ Has R Γ (N i) c :=
+  beta.fixed_const (fix_unfold (H := app omega (number i)) ⟨omega_closed,Sequence.closed_number i⟩)
+    (n i) (head v bad n exactOmega i) Γ c
 
 end Easy19.Readout

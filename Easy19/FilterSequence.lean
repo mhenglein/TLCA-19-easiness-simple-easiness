@@ -1,6 +1,6 @@
 import Easy19.FilterLaws
 import Easy19.Simultaneous
-import Easy19.Minimum
+import Easy19.Successor
 
 /- The main theorem. One countable theory per sequence of targets.
    The type system and the equality of terms are constructed explicitly. -/
@@ -12,27 +12,31 @@ namespace Simultaneous
 theorem omega_target (w : Version) {H} (h : Closed H) :
     eqn (model (single H) w).rules omega H := by
   intro Γ c
-  constructor
-  · intro d
-    have k := d.locality omega_closed emptyBasis (fun i m => False.elim (Nat.not_lt_zero i m))
-    exact ((unindexed H w c).mp k).basis (fun _ => .all _)
-  · intro d
-    have k := d.locality h emptyBasis (fun i m => False.elim (Nat.not_lt_zero i m))
-    exact ((unindexed H w c).mpr k).basis (fun _ => .all _)
+  exact ⟨fun d => ((unindexed H w c).mp (d.closed_basis omega_closed emptyBasis)).basis (fun _ => .all _),
+    fun d => ((unindexed H w c).mpr (d.closed_basis h emptyBasis)).basis (fun _ => .all _)⟩
 
 theorem omega_filter (w : Version) : FilterEasy w omega :=
   ⟨omega_closed, fun H h =>
     ⟨model (single H) w,FilterTheory.proper (model (single H) w).valid (proper_model _ _),
       omega_target w h⟩⟩
 
-theorem original (w : Version) : FilterEasy w M := by
-  refine ⟨M_closed,?_⟩
-  intro H h
-  obtain ⟨T,k,e⟩ := (omega_filter w).2 (lam H) (Scoped.weaken h)
+theorem original (w : Version) : FilterEasy w M :=
+  ((omega_filter w).fixed M_closed (fix_unfold omega_closed)).1
+
+/-- The starting model and failed request can even be fixed before P
+    and before the choice of a closed beta fixed point of Ω P. -/
+theorem uniform_failure (w : Version) :
+    ∃ (T : EITT w) (z : Ty T.Name), ∀ P t, Closed t →
+      Beta t (app (app omega P) t) → ¬ CanExtend T t z := by
+  let H := lam Successor.S
+  let T := model (single H) w
+  let a := Ty.atom (Registry.root (single H))
   have r := beta_cong T.valid
-  refine ⟨T,k,?_⟩
-  exact r.trans (beta_in r (fix_unfold omega_closed))
-    (r.trans (r.app e (r.refl M)) (beta_in r (constant_beta h M)))
+  have e : eqn T.rules omega H := omega_target w (Scoped.weaken Successor.closed)
+  refine ⟨T,Readout.tag a 0,?_⟩
+  intro P t c fix ex
+  have head := r.trans (r.app e (r.refl P)) (beta_in r (constant_beta Successor.closed P))
+  exact proper_model (single H) w (Successor.collapse (T := T) c fix head a ex)
 
 /-- One filter model implements a given closed program on every closed input. -/
 theorem family (w : Version) {G} (g : Closed G) :
@@ -42,12 +46,9 @@ theorem family (w : Version) {G} (g : Closed G) :
   obtain ⟨T,k,e⟩ := (omega_filter w).2 _ cg
   exact ⟨T,k,fun P p => ((Family.run g).2 P p).minimal omega_closed cg (beta_cong T.valid) e⟩
 
-theorem at_input (w : Version) {P} (p : Closed P) : FilterEasy w (Family.code P) := by
-  refine ⟨(Family.witness p).1.1,?_⟩
-  intro H h
-  obtain ⟨T,k,e⟩ := family w (G := lam H) (Scoped.weaken h)
-  have r := beta_cong T.valid
-  exact ⟨T,k,r.trans (e P p) (beta_in r (constant_beta h P))⟩
+theorem at_input (w : Version) {P} (p : Closed P) : FilterEasy w (Family.code P) :=
+  let h := (omega_filter w).apply p
+  (h.fixed (fix_closed h.1) (fix_unfold h.1)).1
 
 theorem assignment (w : Version) {N : Nat → Tm} (n : ∀ i, Closed (N i)) (i : Nat) :
     eqn (theory N w).rules (Sequence.E i) (N i) :=
@@ -58,27 +59,26 @@ theorem assignment (w : Version) {N : Nat → Tm} (n : ∀ i, Closed (N i)) (i :
 theorem environment (w : Version) {N : Nat → Tm} (n : ∀ i, Closed (N i))
     (ρ : Nat → Ty (theory N w).Name → Prop)
     (i : Nat) (c : Ty (theory N w).Name) :
-    inEnv (theory N w).rules ρ (Sequence.E i) c ↔ inEnv (theory N w).rules ρ (N i) c := by
-  constructor
-  · rintro ⟨Γ,m,d⟩
-    exact ⟨Γ,m,(assignment w n i Γ c).mp d⟩
-  · rintro ⟨Γ,m,d⟩
-    exact ⟨Γ,m,(assignment w n i Γ c).mpr d⟩
+    inEnv (theory N w).rules ρ (Sequence.E i) c ↔ inEnv (theory N w).rules ρ (N i) c :=
+  (assignment w n i).environment ρ c
 
-theorem sequence (w : Version) : EasyIn (InFilters w) Sequence.E := by
-  refine ⟨fun i => fix_closed ⟨omega_closed,Sequence.closed_number i⟩,?_⟩
-  intro N n
-  let T := theory N w
-  exact ⟨eqn T.rules,⟨T,rfl⟩,beta_cong T.valid,stable T.valid,
-    FilterTheory.proper T.valid (nontrivial N w),assignment w n⟩
+theorem assignments (w : Version) : Assignments w :=
+  fun N n => ⟨theory N w,⟨_,nontrivial N w⟩,assignment w n⟩
 
-theorem semantic (w : Version) : SemanticAssignments w := by
-  intro N n
-  let T := theory N w
-  have h := separates_projections T.valid (nontrivial N w)
-  refine ⟨T,_,h.1,h.2,?_⟩
-  intro i b
-  exact interpretation.trans ((assignment w n i emptyBasis b).trans interpretation.symm)
+/-- Direct simultaneous separation, with no external model-existence premise. -/
+theorem combined (w : Version) : Combined w := by
+  obtain ⟨T,z,fail⟩ := uniform_failure w
+  apply (assignments w).combined
+  refine ⟨T,z,?_⟩
+  intro i
+  have c : Closed (app omega (number i)) := ⟨omega_closed,Sequence.closed_number i⟩
+  exact fail _ _ (fix_closed c) (fix_unfold c)
+
+theorem sequence (w : Version) : EasyIn (InFilters w) Sequence.E :=
+  (assignments w).sequence
+
+theorem semantic (w : Version) : SemanticAssignments w :=
+  (assignments w).semantic
 
 theorem both :
     SemanticAssignments .primitive ∧ SemanticAssignments .derived :=
@@ -89,9 +89,13 @@ theorem separation (w : Version) :
     (∀ i j, i ≠ j → ¬ Beta (Sequence.E i) (Sequence.E j)) ∧
     ∀ i, FilterEasy w (Sequence.E i) ∧ Easy (Sequence.E i) ∧ Unsolvable (Sequence.E i) ∧
       ¬ SimpleEasy (Sequence.E i) ∧ ¬ SimpleEasyCS (Sequence.E i) ∧
-      ¬ FilterSimple w (Sequence.E i) :=
-  ⟨semantic w,sequence w,fun _ _ ne => EasyIn.distinct (sequence w) ne,
-    fun i => ⟨at_input w (Sequence.closed_number i),(Sequence.separation w).2.2 i⟩⟩
+      ¬ FilterSimple w (Sequence.E i) := by
+  refine ⟨semantic w,sequence w,(combined w).2.2.1,?_⟩
+  intro i
+  obtain ⟨_,u,f,e,_,_,k⟩ := (combined w).2.2.2 i
+  obtain ⟨_,_,_,_,al,_,_⟩ := (combined .primitive).2.2.2 i
+  obtain ⟨_,_,_,_,_,cs,_⟩ := (combined .derived).2.2.2 i
+  exact ⟨f,e,u,al,cs,k⟩
 
 /-- One instance with infinitely many targets. Position zero gets K, all others F. -/
 theorem example_targets (w : Version) :

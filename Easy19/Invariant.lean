@@ -43,12 +43,9 @@ theorem exact_consequence {w} {T : EITT w} {t : Tm} {z a b : Ty T.Name}
     (force : ∀ (U : EITT w) (i : T.Name → U.Name), Conservative T.rules U.rules i →
       Has U.rules emptyBasis t (a.map i) → Has U.rules emptyBasis t (b.map i))
     (za : Below T.rules z a) (ex : CanExtend T t z) : Below T.rules z b := by
-  obtain ⟨U,i,cons,h⟩ := ex
-  have hz := (h (z.map i)).mpr ⟨top,.top,.right _ _⟩
-  have hb := force U i cons (.weaken hz ((cons.2 _ _).mp za))
-  obtain ⟨c,hc,le⟩ := (h _).mp hb
-  exact .trans (.trans (.idem z) (.mono (.trans (.all z) (bottom c hc)) (.refl z)))
-    ((cons.2 (meet c z) b).mpr le)
+  obtain ⟨c,hc,le⟩ := ex.explain (b := b) (fun U i cons hz =>
+    force U i cons (.weaken hz ((cons.2 _ _).mp za)))
+  exact .trans (.trans (.idem z) (.mono (.trans (.all z) (bottom c hc)) (.refl z))) le
 
 namespace Test
 

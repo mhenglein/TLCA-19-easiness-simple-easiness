@@ -422,17 +422,20 @@ theorem inEnv_principal_iff {A : Type} {R : Rules A} {Γ : Basis A} {t : Tm} {c 
   · intro h
     exact ⟨Γ, fun i => .refl _, h⟩
 
+theorem eqn.environment {A : Type} {R : Rules A} {s t : Tm} (h : eqn R s t)
+    (ρ : Nat → Ty A → Prop) (c) : inEnv R ρ s c ↔ inEnv R ρ t c := by
+  constructor
+  · rintro ⟨Γ, m, hs⟩
+    exact ⟨Γ, m, (h Γ c).mp hs⟩
+  · rintro ⟨Γ, m, ht⟩
+    exact ⟨Γ, m, (h Γ c).mpr ht⟩
+
 theorem eqn_iff_inEnv {A : Type} {R : Rules A} {s t : Tm} :
     eqn R s t ↔
       ∀ (ρ : Nat → Ty A → Prop), (∀ i, IsFilter R (ρ i)) →
         ∀ c, inEnv R ρ s c ↔ inEnv R ρ t c := by
   constructor
-  · intro h ρ hρ c
-    constructor
-    · rintro ⟨Γ, hΓ, hs⟩
-      exact ⟨Γ, hΓ, (h Γ c).mp hs⟩
-    · rintro ⟨Γ, hΓ, ht⟩
-      exact ⟨Γ, hΓ, (h Γ c).mpr ht⟩
+  · exact fun h ρ _ => h.environment ρ
   · intro h Γ c
     let ρ : Nat → Ty A → Prop := fun i => principal R (Γ i)
     have hf : ∀ i, IsFilter R (ρ i) := by

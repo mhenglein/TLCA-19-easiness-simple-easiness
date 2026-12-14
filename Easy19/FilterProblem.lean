@@ -1,4 +1,3 @@
-import Easy19.FilterTheory
 import Easy19.Readout
 
 /- The two routes to simultaneous assignment use the same statements and
@@ -53,6 +52,39 @@ def SemanticAssignments (w : Version) :=
     ∃ (T : EITT w) (c : Ty T.Name),
       denote T.rules K emptyBasis c ∧ ¬ denote T.rules F emptyBasis c ∧
       ∀ i b, denote T.rules (Sequence.E i) emptyBasis b ↔ denote T.rules (N i) emptyBasis b
+
+/-- The common interface between a construction and its consequences. -/
+def Assignments (w : Version) :=
+  ∀ N : Nat → Tm, (∀ i, Closed (N i)) →
+    ∃ T : EITT w, (∃ a, ¬ Below T.rules top a) ∧
+      ∀ i, eqn T.rules (Sequence.E i) (N i)
+
+theorem Assignments.semantic {w} (h : Assignments w) : SemanticAssignments w := by
+  intro N n
+  obtain ⟨T,⟨a,bad⟩,e⟩ := h N n
+  have d := separates_projections T.valid bad
+  exact ⟨T,_,d.1,d.2,fun i b => interpretation.trans ((e i emptyBasis b).trans interpretation.symm)⟩
+
+theorem Assignments.sequence {w} (h : Assignments w) : EasyIn (InFilters w) Sequence.E := by
+  refine ⟨fun i => fix_closed ⟨omega_closed,Sequence.closed_number i⟩,?_⟩
+  intro N n
+  obtain ⟨T,⟨a,bad⟩,e⟩ := h N n
+  exact ⟨eqn T.rules,⟨T,rfl⟩,beta_cong T.valid,stable T.valid,FilterTheory.proper T.valid bad,e⟩
+
+/-- One model and one separating type precede all indices and environments.
+    A second model and one failed request work for all indices. -/
+def Combined (w : Version) :=
+  (∀ N : Nat → Tm, (∀ i, Closed (N i)) →
+    ∃ (T : EITT w) (c : Ty T.Name),
+      denote T.rules K emptyBasis c ∧ ¬ denote T.rules F emptyBasis c ∧
+      BetaCong (eqn T.rules) ∧ Stable (eqn T.rules) ∧ ¬ eqn T.rules K F ∧
+      (∀ i, eqn T.rules (Sequence.E i) (N i)) ∧
+      ∀ ρ i b, inEnv T.rules ρ (Sequence.E i) b ↔ inEnv T.rules ρ (N i) b) ∧
+  (∃ (T : EITT w) (z : Ty T.Name), ∀ i, ¬ CanExtend T (Sequence.E i) z) ∧
+  (∀ i j, i ≠ j → ¬ Beta (Sequence.E i) (Sequence.E j)) ∧
+  ∀ i, Closed (Sequence.E i) ∧ Unsolvable (Sequence.E i) ∧
+    FilterEasy w (Sequence.E i) ∧ Easy (Sequence.E i) ∧
+    ¬ ByScheme w (Sequence.E i) ∧ ¬ Pointwise w (Sequence.E i) ∧ ¬ FilterSimple w (Sequence.E i)
 
 end Simultaneous
 end Easy19

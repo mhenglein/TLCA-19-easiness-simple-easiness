@@ -1,4 +1,4 @@
-import Easy19.FilterProblem
+import Easy19.Successor
 
 /- A dependency check for the literature review of TLCA 19.
    This file does not import Registry, Assembly, Simultaneous or FilterSequence.
@@ -37,26 +37,12 @@ def ADL22Omega : Prop :=
     ∃ S : System, (∃ a, ¬ Below S.rules top a) ∧
       ∀ c, Has S.rules emptyBasis omega c ↔ Gen S.rules (P S) c
 
-def query (N : Nat → Tm) : Question := fun S d =>
-  Below S.rules top d ∨ ∃ (i : Nat) (a B : Ty S.Name),
-    ¬ Below S.rules top a ∧ Has S.rules emptyBasis (N i) B ∧
-    Below S.rules (arr (Readout.tag a i) B) d
+def query (N : Nat → Tm) : Question := fun S => Readout.permitted S.rules N
 
 theorem move {A B} {R : Rules A} {S : Rules B} {f : A → B}
     (u : Conservative R S f) {Γ Δ t c} (h : Has R Γ t c)
-    (g : ∀ i, Δ i = (Γ i).map f) : Has S Δ t (c.map f) := by
-  induction h generalizing Δ with
-  | var i => rw [← g i]; exact .var _
-  | top => exact .top
-  | intro _ k =>
-    refine .intro (k ?_)
-    intro i
-    cases i with
-    | zero => rfl
-    | succ i => exact g i
-  | elim _ _ l k => exact .elim (l g) (k g)
-  | pair _ _ l k => exact .pair (l g) (k g)
-  | weaken _ e k => exact .weaken (k g) ((u.2 _ _).mp e)
+    (g : ∀ i, Δ i = (Γ i).map f) : Has S Δ t (c.map f) :=
+  h.transport (fun a b => (u.2 a b).mp) g
 
 theorem persistent (N : Nat → Tm) (S T : System) (f : S.Name → T.Name)
     (u : Conservative S.rules T.rules f)
@@ -205,51 +191,10 @@ theorem read {N : Nat → Tm} (h : ∀ i, Closed (N i))
     {a : Ty S.Name} (bad : ¬ Below S.rules top a)
     (realized : ∀ c, Has S.rules emptyBasis omega c ↔ Gen S.rules (query N S) c)
     (i : Nat) : FilterTheory.eqn S.rules (app omega (number i)) (N i) := by
-  intro Γ c
-  constructor
-  · intro d
-    obtain ⟨p,f,u⟩ := application_generation d
-    have ofn := f.locality omega_closed emptyBasis
-      (fun j k => False.elim (Nat.not_lt_zero j k))
-    have sound : ∀ b, Gen S.rules (query N S) b → Observe S.rules p (Has S.rules Γ (N i)) b := by
-      intro b e
-      induction e with
-      | all => exact True.intro
-      | seed q =>
-        cases q with
-        | inl le => exact observe_mono S.valid p (type_filter _ _ _) le True.intro
-        | inr q =>
-          obtain ⟨j,r,B,below,ht,le⟩ := q
-          apply observe_mono S.valid p (type_filter _ _ _) le
-          intro sub
-          have k := (Readout.number_tag S.valid below j i Γ).mp (u.weaken sub)
-          cases k
-          exact ht.basis (fun _ => .all _)
-      | meet _ _ l r => exact ⟨l,r⟩
-      | up _ le l => exact observe_mono S.valid p (type_filter _ _ _) le l
-    exact sound _ ((realized _).mp ofn) (.refl _)
-  · intro d
-    have ht := d.locality (h i) emptyBasis (fun j k => False.elim (Nat.not_lt_zero j k))
-    have gen : Gen S.rules (query N S) (arr (Readout.tag a i) c) :=
-      .seed (.inr ⟨i,a,c,bad,ht,.refl _⟩)
-    exact .elim (((realized _).mpr gen).basis (fun _ => .all _))
-      ((Readout.number_tag S.valid bad i i Γ).mpr rfl)
-
-/-- One application of the paper input, with λx.N_i as targets. -/
-theorem primitive (paper : ADL22Omega) {N : Nat → Tm} (h : ∀ i, Closed (N i)) :
-    ∃ T : System, (∃ a, ¬ Below T.rules top a) ∧
-      ∀ i, FilterTheory.eqn T.rules (Sequence.E i) (N i) := by
-  let V := fun i => lam (N i)
-  have hv : ∀ i, Closed (V i) := fun i => Scoped.weaken (h i)
-  obtain ⟨T,⟨a,bad⟩,realized⟩ := paper (query V) (continuous V)
-  refine ⟨T,⟨a,bad⟩,?_⟩
-  intro i
-  have r := FilterTheory.beta_cong T.valid
-  have es := read hv bad realized i
-  have e : Beta (Sequence.E i) (app (app omega (number i)) (Sequence.E i)) :=
-    fix_unfold (H := app omega (number i)) ⟨omega_closed,Sequence.closed_number i⟩
-  exact r.trans (beta_in r e)
-    (r.trans (r.app es (r.refl _)) (beta_in r (constant_beta (h i) (Sequence.E i))))
+  apply Readout.select S.valid h (fun c => (realized c).mp) _ i
+  intro j b t
+  have g := (realized (arr (Readout.tag a j) b)).mpr (.seed (.inr ⟨j,a,b,bad,t,.refl _⟩))
+  exact .elim g ((Readout.number_tag S.valid bad j j _).mpr rfl)
 
 theorem convention (T : System) (w : Version) :
     ∃ R : Rules T.Name, Valid w R ∧ ∀ a b, Below T.rules a b ↔ Below R a b := by
@@ -260,36 +205,48 @@ theorem convention (T : System) (w : Version) :
       fun _ _ e => match_branch T.valid e
     exact ⟨Fresh.saturate T.rules,Fresh.sat_valid T.valid.1 m,Fresh.same_order m⟩
 
+/-- Arbitrary simultaneous assignments to the heads, before taking fixed points. -/
+theorem heads (paper : ADL22Omega) (w : Version) {V : Nat → Tm} (h : ∀ i, Closed (V i)) :
+    ∃ T : EITT w, (∃ a, ¬ Below T.rules top a) ∧
+      ∀ i, FilterTheory.eqn T.rules (app omega (number i)) (V i) := by
+  obtain ⟨S,⟨a,bad⟩,realized⟩ := paper (query V) (continuous V)
+  obtain ⟨R,v,m⟩ := convention S w
+  refine ⟨⟨S.Name,S.countable,R,v⟩,⟨a,fun d => bad ((m top a).mpr d)⟩,?_⟩
+  intro i Γ c
+  have e := read h bad realized i Γ c
+  have f := fun a b => (m a b).mp
+  have g := fun a b => (m a b).mpr
+  exact ⟨fun d => Simultaneous.retype f (e.mp (Simultaneous.retype g d)),
+    fun d => Simultaneous.retype f (e.mpr (Simultaneous.retype g d))⟩
+
 theorem assignments (paper : ADL22Omega) (w : Version) {N : Nat → Tm}
     (h : ∀ i, Closed (N i)) :
     ∃ T : EITT w, (∃ a, ¬ Below T.rules top a) ∧
       ∀ i, FilterTheory.eqn T.rules (Sequence.E i) (N i) := by
-  obtain ⟨S,⟨a,bad⟩,e⟩ := primitive paper h
-  obtain ⟨R,v,m⟩ := convention S w
-  refine ⟨⟨S.Name,S.countable,R,v⟩,⟨a,fun d => bad ((m top a).mpr d)⟩,?_⟩
-  intro i Γ c
-  have f := fun a b => (m a b).mp
-  have g := fun a b => (m a b).mpr
-  exact ⟨fun d => Simultaneous.retype f ((e i Γ c).mp (Simultaneous.retype g d)),
-    fun d => Simultaneous.retype f ((e i Γ c).mpr (Simultaneous.retype g d))⟩
+  obtain ⟨T,k,e⟩ := heads paper w (V := fun i => lam (N i)) (fun i => Scoped.weaken (h i))
+  refine ⟨T,k,?_⟩
+  intro i
+  exact (FilterTheory.beta_cong T.valid).fixed_const
+    (fix_unfold (H := app omega (number i)) ⟨omega_closed,Sequence.closed_number i⟩) (h i) (e i)
 
-/-- The same target as Simultaneous.semantic, conditional only on ADL22Omega. -/
-theorem consequence (paper : ADL22Omega) (w : Version) :
-    Simultaneous.SemanticAssignments w := by
-  intro N h
-  obtain ⟨T,⟨a,bad⟩,e⟩ := assignments paper w h
-  have d := Simultaneous.separates_projections T.valid bad
-  refine ⟨T,_,d.1,d.2,?_⟩
-  intro i b
-  exact interpretation.trans ((e i emptyBasis b).trans interpretation.symm)
+theorem primitive (paper : ADL22Omega) {N : Nat → Tm} (h : ∀ i, Closed (N i)) :
+    ∃ T : System, (∃ a, ¬ Below T.rules top a) ∧
+      ∀ i, FilterTheory.eqn T.rules (Sequence.E i) (N i) :=
+  assignments paper .primitive h
 
-/-- All equations in one stable, proper theory of the requested class. -/
-theorem sequence (paper : ADL22Omega) (w : Version) :
-    EasyIn (InFilters w) Sequence.E := by
-  refine ⟨fun i => fix_closed ⟨omega_closed,Sequence.closed_number i⟩,?_⟩
-  intro N h
-  obtain ⟨T,⟨a,bad⟩,e⟩ := assignments paper w h
-  exact ⟨FilterTheory.eqn T.rules,⟨T,rfl⟩,FilterTheory.beta_cong T.valid,
-    FilterTheory.stable T.valid,FilterTheory.proper T.valid bad,e⟩
+theorem consequence (paper : ADL22Omega) (w : Version) : Simultaneous.SemanticAssignments w :=
+  Simultaneous.Assignments.semantic (fun _ => assignments paper w)
+
+theorem sequence (paper : ADL22Omega) (w : Version) : EasyIn (InFilters w) Sequence.E :=
+  Simultaneous.Assignments.sequence (fun _ => assignments paper w)
+
+/-- ADL supplies the models. Successor inversion supplies the obstruction. -/
+theorem combined (paper : ADL22Omega) (w : Version) : Simultaneous.Combined w := by
+  apply Simultaneous.Assignments.combined (fun _ => assignments paper w)
+  obtain ⟨T,⟨a,bad⟩,e⟩ := heads paper w (V := fun _ => Successor.S) (fun _ => Successor.closed)
+  refine ⟨T,Readout.tag a 0,?_⟩
+  intro i ex
+  have c : Closed (app omega (number i)) := ⟨omega_closed,Sequence.closed_number i⟩
+  exact bad (Successor.collapse (T := T) (fix_closed c) (fix_unfold c) (e i) a ex)
 
 end Easy19.Prior

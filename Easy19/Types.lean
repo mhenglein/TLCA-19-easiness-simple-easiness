@@ -93,6 +93,25 @@ inductive Has (R : Rules A) : Basis A → Tm → Ty A → Prop where
   | pair {Γ t a b} : Has R Γ t a → Has R Γ t b → Has R Γ t (.meet a b)
   | weaken {Γ t a b} : Has R Γ t a → Below R a b → Has R Γ t b
 
+/-- Transport any derivation along a map preserving the order on old types.
+    Neither injectivity nor order reflection is needed here. -/
+theorem Has.transport {R : Rules A} {S : Rules B} {f : A → B}
+    (le : ∀ a b, Below R a b → Below S (a.map f) (b.map f))
+    {Γ Δ t c} (d : Has R Γ t c) (e : ∀ i, Δ i = (Γ i).map f) :
+    Has S Δ t (c.map f) := by
+  induction d generalizing Δ with
+  | var i => rw [← e i]; exact .var _
+  | top => exact .top
+  | intro _ k =>
+    refine .intro (k ?_)
+    intro i
+    cases i with
+    | zero => rfl
+    | succ i => exact e i
+  | elim _ _ l k => exact .elim (l e) (k e)
+  | pair _ _ l k => exact .pair (l e) (k e)
+  | weaken _ sub k => exact .weaken (k e) (le _ _ sub)
+
 theorem application_generation {R : Rules A} {Γ : Basis A} {t u : Tm} {b}
     (h : Has R Γ (.app t u) b) :
     ∃ a, Has R Γ t (arr a b) ∧ Has R Γ u a := by
@@ -145,15 +164,25 @@ theorem scheme_pointwise {v t} (h : ByScheme v t) : Pointwise v t := by
   obtain ⟨c, u, out, inc, valid⟩ := h
   exact ⟨c, u, fun T z => ⟨out T z, inc T z, valid T z⟩⟩
 
+/-- Exactness must explain each forced old consequence in the starting theory. -/
+theorem CanExtend.explain {v} {T : EITT v} {t : Tm} {z b : Ty T.Name}
+    (ex : CanExtend T t z)
+    (force : ∀ (U : EITT v) (i : T.Name → U.Name), Conservative T.rules U.rules i →
+      Has U.rules emptyBasis t (z.map i) → Has U.rules emptyBasis t (b.map i)) :
+    ∃ c, Has T.rules emptyBasis t c ∧ Below T.rules (meet c z) b := by
+  obtain ⟨U,i,cons,h⟩ := ex
+  have hz := (h (z.map i)).mpr ⟨top,.top,.right _ _⟩
+  obtain ⟨c,hc,le⟩ := (h _).mp (force U i cons hz)
+  exact ⟨c,hc,(cons.2 (meet c z) b).mpr le⟩
+
 /-- One forced old consequence absent from the proposed old generator suffices. -/
 theorem obstruction {v t} (T : EITT v) (a b : Ty T.Name)
     (force : ∀ (U : EITT v) (i : T.Name → U.Name), Conservative T.rules U.rules i →
       Has U.rules emptyBasis t (a.map i) → Has U.rules emptyBasis t (b.map i))
     (missing : ∀ c, Has T.rules emptyBasis t c → Below T.rules (meet c a) b → False) :
     ¬ CanExtend T t a := by
-  rintro ⟨U, i, cons, exactness⟩
-  have gain := (exactness (a.map i)).mpr ⟨top, .top, .right _ _⟩
-  obtain ⟨c, hc, le⟩ := (exactness (b.map i)).mp (force U i cons gain)
-  exact missing c hc ((cons.2 (meet c a) b).mpr le)
+  intro ex
+  obtain ⟨c,hc,le⟩ := ex.explain force
+  exact missing c hc le
 
 end Easy19

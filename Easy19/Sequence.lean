@@ -26,6 +26,11 @@ theorem beta_in {R p q} (r : BetaCong R) (e : Beta p q) : R p q :=
   let c : Closed I := Nat.zero_lt_succ _
   e.minimal c c r (r.refl I)
 
+/-- A constant head forces every one of its fixed points to the same value. -/
+theorem BetaCong.fixed_const {R H t N} (r : BetaCong R) (e : Beta t (Tm.app H t))
+    (n : Closed N) (k : R H (Tm.lam N)) : R t N :=
+  r.trans (beta_in r e) (r.trans (r.app k (r.refl _)) (beta_in r (constant_beta n _)))
+
 /-- The same theory realizes the diagonalized assignments. -/
 theorem EasyIn.diagonal {C E} (h : EasyIn C E) :
     EasyIn C (fun i => fixTerm (E i)) := by
@@ -33,10 +38,7 @@ theorem EasyIn.diagonal {C E} (h : EasyIn C E) :
   intro N n
   obtain ⟨R, c, r, stable, ok, eq⟩ :=
     h.2 (fun i => lam (N i)) (fun i => Scoped.weaken (n i))
-  refine ⟨R,c,r,stable,ok,?_⟩
-  intro i
-  exact r.trans (beta_in r (fix_unfold (h.1 i)))
-    (r.trans (r.app (eq i) (r.refl _)) (beta_in r (constant_beta (n i) _)))
+  exact ⟨R,c,r,stable,ok,fun i => r.fixed_const (fix_unfold (h.1 i)) (n i) (eq i)⟩
 
 /-- Any two different indices can be assigned opposite projections. -/
 theorem EasyIn.distinct {C E} (h : EasyIn C E) {i j : Nat} (ne : i ≠ j) :
@@ -203,9 +205,10 @@ theorem separation (w : Version) :
       ¬ SimpleEasyCS (E i) ∧ ¬ FilterSimple w (E i) := by
   refine ⟨simultaneous, fun _ _ ne => distinct ne, ?_⟩
   intro i
-  obtain ⟨easy, al, cs⟩ := Family.witness (closed_number i)
-  obtain ⟨_, unsolvable, _, _, _, filters⟩ := Family.separation (closed_number i) w
-  exact ⟨easy, unsolvable, al, cs, filters⟩
+  have c := closed_number i
+  obtain ⟨easy,unsolvable,_,_,_,filters⟩ := Family.separation c w
+  obtain ⟨al,cs⟩ := (Family.witness c).2
+  exact ⟨easy,unsolvable,al,cs,filters⟩
 
 end Sequence
 end Easy19

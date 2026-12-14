@@ -59,19 +59,8 @@ theorem order (h : Hom r s r' s' f) {x y} (le : Below (rules r s) x y) :
   | foldAt j => rw [expansion h j]; exact .foldAt (f j)
 
 theorem typing (h : Hom r s r' s' f) {Γ Δ t c} (d : Has (rules r s) Γ t c)
-    (e : ∀ i, Δ i = (Γ i).map f) : Has (rules r' s') Δ t (c.map f) := by
-  induction d generalizing Δ with
-  | var i => rw [← e i]; exact .var _
-  | top => exact .top
-  | intro _ k =>
-    refine .intro (k ?_)
-    intro i
-    cases i with
-    | zero => rfl
-    | succ i => exact e i
-  | elim _ _ l k => exact .elim (l e) (k e)
-  | pair _ _ l k => exact .pair (l e) (k e)
-  | weaken _ le k => exact .weaken (k e) (order h le)
+    (e : ∀ i, Δ i = (Γ i).map f) : Has (rules r' s') Δ t (c.map f) :=
+  d.transport (fun _ _ => order h) e
 
 /-- A finite path through codomains and meets ending at a base name. -/
 inductive Falls (s : A → Option (Ty A)) : Ty A → Prop where
@@ -170,19 +159,16 @@ theorem exact_omega (hr : s r = none) {X : Ty A → Prop}
     exact observe_delta hr (gen_filter _ X) (fun j b e => .seed (listed j b e))
       (arr p c) t p d (.refl _)
   · intro h
-    induction h with
-    | all => exact .top
-    | @seed c h =>
-      obtain ⟨j,e⟩ := full _ h
-      have k : arrows ((rules r s).expand j) = arr (atom j) c := by
-        change arrows [branch r j (s j)] = _
-        rw [e]
-        rfl
-      have out := Below.unfoldAt (R := rules r s) j
-      have back := Below.foldAt (R := rules r s) j
-      rw [k] at out back
-      exact omega_arrow out back _
-    | meet _ _ l k => exact .pair l k
-    | up _ le k => exact .weaken k le
+    apply h.into (type_filter _ _ _)
+    intro c seed
+    obtain ⟨j,e⟩ := full _ seed
+    have k : arrows ((rules r s).expand j) = arr (atom j) c := by
+      change arrows [branch r j (s j)] = _
+      rw [e]
+      rfl
+    have out := Below.unfoldAt (R := rules r s) j
+    have back := Below.foldAt (R := rules r s) j
+    rw [k] at out back
+    exact omega_arrow out back _
 
 end Easy19.Registry
