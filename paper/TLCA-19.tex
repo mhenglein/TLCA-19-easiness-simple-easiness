@@ -1391,13 +1391,12 @@ choices of quantifier in \cref{def:exact} and the two atomic tests
 in \cref{def:eitt} are separate parameters. The main result has no
 external theorem as a Lean hypothesis.
 
-% The proof revision is local. Resolve proof links in the project archive.
+% Pin declaration links to the replayed public proof tree.
 \newcommand{\proofrevision}{de54a9080270e36c19c9a38f5095198687e2d2ff}
-\newcommand{\leanref}[3]{\href{../../Easy19/#1.lean\#L#2}{\texttt{#3}}}
+\newcommand{\leanref}[3]{\href{https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/blob/\proofrevision/Easy19/#1.lean\#L#2}{\texttt{#3}}}
 
 The audited proof revision is
-\texttt{\proofrevision}. Declaration links refer to the accompanying
-project tree, relative to \texttt{output/pdf/}. The
+\texttt{\proofrevision}. Declaration links open the corresponding lines at that revision on GitHub. The
 \leanref{FilterProblem}{76}{Combined} statement places one model
 and one separating type before all indices and environments.
 A separate existential fixes the failed request before the indices.
