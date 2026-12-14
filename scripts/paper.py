@@ -35,7 +35,7 @@ words = " ".join(tex.split())
 if f"{declarations} source declarations in {modules} modules" not in words:
     raise SystemExit("Update the verification record in the LaTeX source")
 
-# Link to the Lean files in the project archive. Check the recorded revision
+# Link to the published Lean files. Check the recorded revision
 # against the tree when the Git history is available, including the client tests.
 pin = re.search(r"\\newcommand\{\\proofrevision\}\{([0-9a-f]{40})\}", tex)
 if not pin:

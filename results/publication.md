@@ -1,5 +1,25 @@
 # Publication record
 
+## Portable declaration links, 14 December 2026
+
+The [reading copy](../output/pdf/TLCA-19.pdf) now links directly to the
+[audited proof tree](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/tree/de54a9080270e36c19c9a38f5095198687e2d2ff/Easy19).
+The 62 declaration links work without unpacking the project.
+The [LaTeX ZIP](../output/TLCA-19-latex.zip) contains the two files needed
+to typeset it. The [project ZIP](../output/TLCA-19-source.zip) includes
+the proofs for offline reading and all other tracked files except itself.
+
+The [reproduction commands](../README.md#reproduce) preserve the
+[535-declaration replay](replay.txt) and [table results](table.txt).
+The earlier local edition below records the previous PDF and its checksums.
+
+| File | SHA-256 |
+|---|---|
+| TLCA-19.tex | `309eb8a4f7e09a2f8a4f63d3365920685bbb0123e0e9d2f2ec01ac19602061d5` |
+| TLCA-19.bib | `c3d81b8c5e08fe2d1d2c710372841f4f7a7bbbdee8607d6bb485419531bba02f` |
+| TLCA-19.pdf | `29be46009aca69de50328d74568035ad8f9bd607b16ee3463b90bc3e2486171a` |
+| TLCA-19-latex.zip | `40c65481e95366b85b4350fe7f6dda7e2b7601f0b0e33a0e6c24f9d5f5b3408f` |
+
 ## Local working revision, 14 December 2026
 
 The [22-page paper](../output/pdf/TLCA-19.pdf), [LaTeX](../paper/TLCA-19.tex),

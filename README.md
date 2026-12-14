@@ -50,7 +50,7 @@ The [clean build](results/replay.txt) checks all 535 declarations in 30
 modules for empty axiom sets, tests [signatures and dependencies](scripts/Contracts.lean),
 and replays the proofs from an empty environment. The other commands check
 [both printed tables](results/table.txt) and build the PDF and standalone ZIP.
-PDF proof links use the full project tree.
+The PDF links to the [audited Lean revision](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/tree/de54a9080270e36c19c9a38f5095198687e2d2ff/Easy19). The full archive also includes the proofs for offline reading.
 
 For the paper alone, unpack the standalone ZIP and run
 `SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted TLCA-19.tex`.
