@@ -41,7 +41,7 @@ The test for M uses b = top → a and a single atom a ~ a → (a → b).
 This makes the side condition on comparisons checkable directly. No claim
 about the validity of all three-atom presentations is needed.
 
-A001 is reconstructed in [Appendix C](../output/pdf/TLCA-19.pdf#page=15) with five explicit Lean inputs.
+A001 is reconstructed in [Appendix C](../output/pdf/TLCA-19.pdf#page=16) with five explicit Lean inputs.
 A002 is complete for the TLCA implication. The finite check and both reviews are
 recorded in reviews/README.md.
 
@@ -51,7 +51,7 @@ No. The fixed point inherits arbitrary type gain from Ω. Adding a fresh atom
 χ ~ χ → (top → Z) works for any requested Z. To reflect old comparisons, use
 opposite finite approximations in arrow domains and results. A single common
 substitution does not directly validate both directions of this recursive
-equation. See [Appendix B.2](../output/pdf/TLCA-19.pdf#page=14) for the induction. The five-value theory below also distinguishes M from I.
+equation. See [Appendix B.2](../output/pdf/TLCA-19.pdf#page=16) for the induction. The five-value theory below also distinguishes M from I.
 Thus the universal bound of A001 cannot hold for M.
 
 
@@ -97,7 +97,7 @@ General finite selection proves syntactic consistency. To realize the Scott
 sequence in a single filter model, specify the desired filter of Ω by the
 types of the targets in that same model. [The proof](../output/pdf/TLCA-19.pdf#page=5)
 constructs a countable presentation using labels of justified entries.
-The old-type obstruction takes place in a separate, fixed one-atom theory.
+The original obstruction used a separate one-atom theory (A006).
 The graph-model and CS arguments remain separate conditional goals.
 
 ## A008. How much of A007 follows from prior work?
@@ -108,9 +108,29 @@ Compactness and the graph theorem also give broader semantic results.
 Their class assumptions need care. None of these deductions supplies the
 one-atom obstruction. Historical priority for the combination remains open.
 
+## A009. Reusing the Scott tests
+
+Both models start by prescribing types for $\Omega$. A [single observation
+at the input](../Easy19/Readout.lean#L116) recovers $\Omega\,s_i=V_i$.
+Take $V_i=\lambda x.N_i$ and unfold the fixed point. The two proofs construct
+the models differently and reduce their generators to this same test.
+
+For the negative result, take every $V_i$ equal to Scott successor $S$.
+In this model $t=S\,t$ for every fixed point in the sequence. The old
+arrow type of the head forces the type for one whenever the extension
+grants the type for zero. Exactness would explain this by one old type of
+$t$. [Inversion at the two numerals](../Easy19/Successor.lean#L36) rules
+that out. The same starting model and the same failed request work for all
+indices. Taking $\Omega=\lambda p.S$ directly even covers every input.
+
+This removes the need to compute old filters for the main theorem. A006
+still gives that stronger information for the one-atom tests. The
+[next question](../STATE.md#open-question) is whether finite selection
+alone suffices for simultaneous assignments in a countable EITT.
+
 ## Publication
 
-Lead with the infinite sequence. For every paper update, publish the
+Lead with the infinite sequence. For authorized publication, put the
 standalone editable LaTeX and matching compiled PDF on public GitHub main.
 Verify a clean build, both links and the replay log. Keep cached third-party
 papers and build directories out of the archive.

@@ -25,6 +25,9 @@ for source in inputs:
     digest.update(str(source.relative_to(root)).encode() + b"\x00" + source.read_bytes() + b"\x00")
 if f"Build input SHA-256 {digest.hexdigest()}\n" not in log:
     raise SystemExit("Replay receipt does not match Lean sources. Run scripts/check.py first.")
+contract = hashlib.sha256((root / "scripts/Contracts.lean").read_bytes()).hexdigest()
+if f"Contract SHA-256 {contract}\n" not in log:
+    raise SystemExit("Replay receipt does not match scripts/Contracts.lean")
 modules, declarations = counts.groups()
 sources = [root / "paper" / (stem + ext) for ext in (".tex", ".bib")]
 tex = sources[0].read_text()
@@ -32,14 +35,25 @@ words = " ".join(tex.split())
 if f"{declarations} source declarations in {modules} modules" not in words:
     raise SystemExit("Update the verification record in the LaTeX source")
 
-# The declaration links refer to a pinned proof revision. Catch stale line numbers.
+# Link to the Lean files in the project archive. Check the recorded revision
+# against the tree when the Git history is available, including the client tests.
+pin = re.search(r"\\newcommand\{\\proofrevision\}\{([0-9a-f]{40})\}", tex)
+if not pin:
+    raise SystemExit("Missing proof revision")
+if (root / ".git").exists() and subprocess.run(
+        ["git", "cat-file", "-e", pin[1] + "^{commit}"], cwd=root, stderr=subprocess.DEVNULL
+).returncode == 0:
+    paths = [str(f.relative_to(root)) for f in inputs] + ["scripts/Contracts.lean"]
+    subprocess.run(["git", "diff", "--exit-code", pin[1], "--", *paths], cwd=root, check=True)
+
+# Catch stale line numbers and qualified declarations such as CanExtend.explain.
 links = re.findall(r"\\leanref\{(\w+)\}\{([0-9]+)\}\{([^}]+)\}", tex)
 if not links:
     raise SystemExit("Missing Lean references")
 for module, line, name in links:
     decl = name.split(".")[-1].replace(r"\_", "_")
     lines = (root / "Easy19" / (module + ".lean")).read_text().splitlines()
-    if not re.match(r"^(?:theorem|def|abbrev|structure) " + re.escape(decl) + r"\b",
+    if not re.match(r"^(?:theorem|def|abbrev|structure) (?:\w+\.)?" + re.escape(decl) + r"\b",
                     lines[int(line) - 1]):
         raise SystemExit(f"Stale reference to {module}.lean:{line} ({decl})")
 
@@ -62,7 +76,7 @@ with TemporaryDirectory(dir=tmp) as directory:
 # The typesetter only received these two files. Ship exactly those inputs.
 with ZipFile(out.parent / (stem + "-latex.zip"), "w") as package:
     for source in sources:
-        item = ZipInfo(source.name, (2026, 12, 13, 0, 0, 0))
+        item = ZipInfo(source.name, (2026, 12, 14, 0, 0, 0))
         item.external_attr = 0o100644 << 16
         package.writestr(item, source.read_bytes(), compress_type=ZIP_DEFLATED)
 print(f"Verified {len(links)} Lean links. Built PDF and standalone LaTeX archive.")

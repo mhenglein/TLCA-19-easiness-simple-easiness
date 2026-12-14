@@ -1,15 +1,48 @@
 # Lean proof guide
 
-Start with [the theorem](../Easy19/FilterSequence.lean) and the [shared definitions](../Easy19/FilterProblem.lean).
-For a clean replay run `LEAN_NUM_THREADS=2 python3 scripts/check.py` from the root.
+Start with [`Simultaneous.Combined`](../Easy19/FilterProblem.lean#L76)
+and its [direct proof](../Easy19/FilterSequence.lean#L69). For each atomic rule,
+the quantifiers for assignment are $\forall N\,\exists T,c\,\forall i$,
+with closed targets and equality in every environment of that same $T$.
+For failed extension they are $\exists T_0,Z\,\forall i$. The two theories
+can differ. The [sequence](../Easy19/Sequence.lean#L194) precedes both choices.
+
+## Shared proof
+
+1. [`Readout.select`](../Easy19/Readout.lean#L116) identifies
+   $\Omega\,s_i$ with $V_i$ by testing a single input. The
+   [direct construction](../Easy19/Readout.lean#L140) uses constant functions.
+   The [ADL deduction](../Easy19/Prior.lean#L209) permits arbitrary closed heads.
+   [`BetaCong.fixed_const`](../Easy19/Sequence.lean#L30) converts the constant
+   case to $E_i=N_i$.
+2. [`Successor.collapse`](../Easy19/Successor.lean#L36) transports an old
+   arrow typing, applies [exactness and reflection](../Easy19/Types.lean#L168),
+   then inverts the Scott tests in the starting theory.
+   [`FilterEasy.fixed`](../Easy19/Successor.lean#L79) gives the general criterion.
+   [`uniform_failure`](../Easy19/FilterSequence.lean#L28) blocks the same request
+   for all closed fixed points of all $\Omega\,P$.
+3. [`Assignments.combined`](../Easy19/Successor.lean#L90) assembles these
+   conclusions, deriving distinctness by assigning opposite projections.
+   [`Prior.combined`](../Easy19/Prior.lean#L244) uses
+   [`ADL22Omega`](../Easy19/Prior.lean#L35) twice, once for constants and
+   once for successor. Only the direct route builds its models from finite labels.
+
+## Reproduction
+
+For a clean replay run `LEAN_NUM_THREADS=1 python3 scripts/check.py` from the root.
 The script stages the Lean sources separately, checks the compiler revision and dependency
 list, rejects warnings, compares every listed axiom set with the empty list and checks
 module coverage. An empty axiom set leaves explicit arguments in place.
-See [the receipt](../results/replay.txt).
+[A separate Lean client](../scripts/Contracts.lean) restates the conclusion,
+checks the assumptions of each route and follows references in declaration types
+and bodies within the `Easy19` namespace. A transitive module import alone does
+not mean a proof uses one of its lemmas. See [the receipt](../results/replay.txt).
 
 For an interactive Lean build, run `lake build` and import `Easy19`.
 To replay that build, use `lake env leanchecker --verbose Easy19` and
 `lake env leanchecker --verbose --fresh Easy19`. The clean script performs both.
+
+## Further statements
 
 | Entry point | What it proves |
 |---|---|

@@ -1,74 +1,78 @@
-# Research state on 13 December 2026
+# Research state on 14 December 2026
 
-## Main result
+## Verified
 
-For every sequence of closed targets there is a **single nontrivial filter
-model** giving exactly those values to the fixed Scott sequence $E_i$.
-[The main Lean theorem](Easy19/FilterSequence.lean) includes a type that
-separates $K$ and $F$ in this very model, under either atomic convention.
-Every member is easy and filter-easy and fails simple easiness.
-The terms are pairwise beta-inequivalent. The construction uses no hypothesis
-of an external realization theorem or of computability of the assignments.
+The [combined theorem](Easy19/FilterProblem.lean#L76) and its
+[unconditional proof](Easy19/FilterSequence.lean#L69) separate two choices.
+Fix either atomic rule and the same computable sequence of Scott codes $E_i$.
 
-The [working paper](output/pdf/TLCA-19.pdf) leads with this theorem.
-The [LaTeX](paper/TLCA-19.tex) and [BibTeX](paper/TLCA-19.bib) are the complete
-[standalone source](output/TLCA-19-latex.zip). The [publication rules](AGENTS.md)
-require every update to keep these files, the PDF and both archives together
-on public main. See the [verification record](results/publication.md).
+1. For every sequence of closed targets there is **one** countable EITT and
+   a type belonging to $K$ but not $F$ in its filter model. All the equations
+   $E_i=N_i$ hold there, in every filter environment. The targets may be
+   noncomputable and may contain $\Omega$.
+2. One starting theory and one requested type suffice to block exact
+   extension at **every** index, independently of the targets. This rules
+   out pointwise simple easiness and hence also a scheme. In fact
+   [the same obstruction](Easy19/FilterSequence.lean#L28) covers any closed
+   $t=_\beta\Omega\,P\,t$.
 
-## Literature finding
+The terms are closed, unsolvable, easy, filter-easy and pairwise
+$\beta$-inequivalent. Both proofs of the combined statement use the same
+[Scott tests](Easy19/Readout.lean#L63). The direct proof builds models by
+[finite labels](Easy19/Assembly.lean#L219). The [conditional proof](Easy19/Prior.lean#L244)
+applies the assumed ADL realization theorem twice, once for constant functions
+and once for Scott successor.
 
-The simultaneous equations follow from Alessi, Dezani-Ciancaglini and
-Lusin (2004), Theorems 22 and 27. See [the review](sources/simultaneous.md)
-and [the deduction](Easy19/Prior.lean). The direct proof constructs
-its own model. The failure of simple easiness for those same terms
-uses a separate fixed-point obstruction. Priority remains unsettled.
+The [working paper](output/pdf/TLCA-19.pdf) gives the shorter proof on
+[pages 7–9](output/pdf/TLCA-19.pdf#page=7). If $H$ is filter-easy, **every
+closed beta fixed point of $H$** is filter-easy and fails simple easiness.
+It suffices for failure that $H$ equal Scott successor in just one nontrivial
+filter model of an EITT. Only an old arrow typing needs to survive extension.
+See [the general proof](Easy19/Successor.lean#L53).
 
-## Verified directly
+## What the other proofs add
 
-Carraro and Salibra answered TLCA 19 in 2012. We verified two direct
-constructions in Lean. The [original witness](output/pdf/TLCA-19.pdf#page=2) is the small
-fixed point $M=Y\Omega$. The [extension](output/pdf/TLCA-19.pdf#page=8) takes the fixed
-point $C(P)=Y(\Omega\,P)$ for every closed $P$. In both formulas the Lean
-term has already taken the first head step of Curry's $Y$.
+- The [one-atom examples](output/pdf/TLCA-19.pdf#page=12) compute all old
+  types of $M=Y\Omega$ and $C(P)=Y(\Omega\,P)$ in their test theories,
+  using the terms after one head step. They give [further failed requests](Easy19/Invariant.lean).
+  The [five-value minimum](Easy19/Minimum.lean) concerns only one certificate format.
+- [Arbitrary type gain](output/pdf/TLCA-19.pdf#page=14) holds for $M$.
+  For the family, one conservative extension gives the requested type to
+  every $C(P)$ at once. A common type distinguishes them from $I$ in one
+  theory. The code [preserves and
+  reflects beta equality](Easy19/Family.lean) on closed inputs.
+- [Finite selectors](Easy19/Sequence.lean#L189) suffice for syntactic
+  consistency. [One closed program](Easy19/FilterSequence.lean) can also be
+  evaluated on every closed input in a common filter model.
 
-- Both constructions give easy, unsolvable terms that fail simple easiness.
-  The family uses one atom, a shorter equation and a five-value table. The
-  six-value table still verifies $M$.
-- Any requested type can be given to the whole family in one conservative
-  extension. In one theory a single type separates $M$ and every $C(P)$ from $I$.
-- The code $C$ preserves and reflects beta equality on closed terms. A fixed
-  computable sequence of the codes admits arbitrary simultaneous closed targets
-  in one consistent theory per target sequence. The independent syntactic proof uses
-  finite selectors and works for any finitely selectable input sequence.
-- The [request lemma](Easy19/Assembly.lean) gives the exact filter of
-  $\Omega$ for requests preserved by maps of presentations. It also proves
-  filter easiness for $M$ and uniform evaluation of any fixed closed program
-  on all family inputs via [the unindexed case](Easy19/FilterSequence.lean).
-- The [old types](Easy19/Invariant.lean) are exactly those above top.
-  The [five-value lower bound](Easy19/Minimum.lean) concerns only the stated
-  certificate and its head equation. It does not address other proof methods.
+## Credit and limits
 
-Lean 4.33.1, no external packages. The [clean run](results/replay.txt) audited
-504 declarations in 29 modules, replayed each module, then replayed the
-root and imports from an empty environment. All listed axiom sets are empty.
-See the [internal reviews](reviews/README.md) and [finite checks](results/table.txt).
+[Carraro and Salibra](https://doi.org/10.1051/ita/2012005) solved TLCA 19
+in 2012. Their selected terms lie below the identity and cannot serve as
+these filter-easy witnesses. The [product reconstruction](output/pdf/TLCA-19.pdf#page=16)
+and the [graph corollary](Easy19/Graph.lean#L130) have explicit external inputs.
 
-## External results and limits
+The [2004 result](sources/simultaneous.md#why-the-2004-theorem-suffices)
+of Alessi, Dezani-Ciancaglini and Lusin supplies the models for simultaneous
+assignment. The proof of failure uses a separate argument about exactness.
+**Priority remains open** for the combination and for the fixed-point criterion.
 
-- **The ADL comparison.** `Prior.ADL22Omega` records the published
-  realization theorem for the common head with its nontriviality argument.
-  We prove continuity and the two conclusions from that input.
-- **Graph models.** Lean checks the orthogonal tests distinguishing all Scott
-  numerals. Graph easiness of the same sequence uses Berline and Salibra's
-  Theorem 37. [GraphInput](Easy19/Graph.lean) includes the graph-model existence
-  step and the soundness and nontriviality of the resulting theories.
-- **The published separation.** The particular nonempty beta-closed co-r.e.
-  class of Carraro and Salibra has a [mathematical reconstruction](output/pdf/TLCA-19.pdf#page=15)
-  and a conditional Lean proof. Its model construction, effective procedures and
-  Visser input remain external. The explicit terms avoid that product downset
-  by the published transfer from products to filter typings.
+## Open question
 
-The paper has not had external peer review.
-See [claims](research/claims.md), [route history](research/outline.md) and
-[primary sources](sources/README.md).
+For every [finitely selectable](Easy19/Sequence.lean#L140) sequence of
+closed inputs $P_i$ and every sequence of closed targets $N_i$, is there a
+**countable EITT** with $[K]\ne[F]$ and $[C(P_i)]=[N_i]$ for all $i$?
+Can one isolate each input against the whole tail, or construct a model
+without doing so? Finite selection controls only a prefix. [Compactness for
+a broader model class](sources/simultaneous.md#other-routes-and-their-limits)
+does not by itself give such a presentation.
+
+## Evidence
+
+The [clean Lean 4.33.1 run](results/replay.txt) checked 535 declarations in
+30 modules, empty axiom sets, the signatures of conditional results and both
+kernel replays. The [internal reviews](reviews/README.md), [two table calculations](results/table.txt),
+[build record](results/publication.md) and [issue #1](https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/issues/1)
+record the checks. This is a local working revision with no external peer review.
+
+[Reproduce](README.md#reproduce) · [Claims](research/claims.md) · [Route history](research/outline.md) · [Sources](sources/README.md)

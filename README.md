@@ -1,71 +1,58 @@
 # TLCA 19. An easy sequence with no simple easy member
 
-**Does easiness imply simple easiness? No.** [Alberto Carraro and Antonino Salibra](https://doi.org/10.1051/ita/2012005)
-settled [Problem 19](https://tlca.di.unito.it/opltlca/opltlcasu26.html) in 2012.
+**[Read the paper (PDF)](output/pdf/TLCA-19.pdf)** · [Theorem statement](Easy19/FilterProblem.lean#L76) · [Direct Lean proof](Easy19/FilterSequence.lean#L69) · [Reproduce](#reproduce)
 
-**[Read the paper (PDF)](output/pdf/TLCA-19.pdf)** · [Editable LaTeX](paper/TLCA-19.tex) · [BibTeX](paper/TLCA-19.bib) · [Download LaTeX ZIP](https://raw.githubusercontent.com/mhenglein/TLCA-19-easiness-simple-easiness/main/output/TLCA-19-latex.zip)
+[LaTeX](paper/TLCA-19.tex) · [BibTeX](paper/TLCA-19.bib) · [Standalone sources](output/TLCA-19-latex.zip) · [Full project ZIP](output/TLCA-19-source.zip)
 
-[Main Lean proof](Easy19/FilterSequence.lean) · [Literature review](sources/simultaneous.md)
+For **every sequence of closed targets** $N_i$, one countable easy intersection
+type theory gives a filter model with $K\ne F$ and $[E_i]=[N_i]$ for **all** $i$.
+The model may depend on the sequence. The targets need not be computable.
+The [fixed sequence](Easy19/Sequence.lean#L194) consists of pairwise
+$\beta$-inequivalent closed unsolvable terms.
 
-We give a fixed infinite sequence of closed terms. For **any sequence of
-closed targets**, one nontrivial filter model realizes all the equations
-at once. Every member fails simple easiness. The model may depend on
-the targets, which need not be computable.
+**No member is simple easy.** In a separate starting theory, [one request
+for exact type gain fails for every index](Easy19/FilterSequence.lean#L28). Both
+conclusions hold under either atomic comparison rule.
 
-**What follows from prior work?** The assignment part follows from
-[Alessi, Dezani-Ciancaglini and Lusin (2004), Theorems 22 and 27](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/adl.pdf#page=14).
-[Section 5](output/pdf/TLCA-19.pdf#page=10) gives the deduction. Our contribution
-is the explicit family, a uniform proof that its members fail simple
-easiness, and a direct constructive Lean verification of the combination.
-The [citation review](sources/simultaneous.md#search-record-and-limits)
-did not establish priority.
+## The idea
 
-**Formal coverage.** The main Lean proof is unconditional. The
-[comparison with the 2004 result](Easy19/Prior.lean), the
-[graph-model corollary](Easy19/Graph.lean) and the
-[reconstruction of the 2012 proof](Easy19/Reconstruction.lean)
-each name their external inputs. The working paper has had internal review only.
+Let $\Delta=\lambda x.x\,x$, $\Omega=\Delta\,\Delta$ and take the Scott
+numerals $s_0=\lambda z\,s.z$ and $s_{i+1}=\lambda z\,s.s\,s_i$.
+Put $D_i=\lambda x.\Omega\,s_i\,(x\,x)$ and
+$E_i=D_i\,D_i$. Then $E_i=_\beta\Omega\,s_i\,E_i$.
 
-## Example
+- Give $\Omega\,s_i$ the value $\lambda x.N_i$ for every $i$. Unfolding
+  gives all the assignments, for example [first projection at zero and
+  second everywhere else](Easy19/FilterSequence.lean#L101).
+- Give every $\Omega\,s_i$ the value of Scott successor. Granting the
+  type for zero forces the type for one, which the old types cannot
+  explain. This [fixed-point argument](Easy19/Successor.lean#L79)
+  works for any filter-easy head.
 
-Take the Scott numerals $s_0=\lambda z\,s.z$ and $s_{i+1}=\lambda z\,s.s\,s_i$.
-Define
-
-$$
-\Delta=\lambda x.x\,x,\quad \Omega=\Delta\,\Delta,\quad
-D_P=\lambda x.\Omega\,P\,(x\,x),\quad E_i=D_{s_i}\,D_{s_i}.
-$$
-
-One model sends $E_0$ to the first projection $K$ and every later $E_i$
-to the second projection $F$, with $K\ne F$. The numeral selects the
-output in the unfolding $E_i=_\beta\Omega\,s_i\,E_i$. A different,
-one-atom theory forces an extra type that simple easiness forbids.
+[Carraro and Salibra (2012)](https://doi.org/10.1051/ita/2012005) settled
+[TLCA 19](https://tlca.di.unito.it/opltlca/opltlcasu26.html). The assignment
+clause follows from [Alessi, Dezani-Ciancaglini and Lusin (2004), Theorems 22 and 27](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/adl.pdf#page=14).
+The [conditional proof](Easy19/Prior.lean#L244) adds the obstruction.
+The direct proof constructs its own models. [Priority for the combination
+remains open](sources/simultaneous.md).
 
 ## Reproduce
 
-Run these commands at the repository root with Python 3, Lean 4.33.1
-and Lake. The last command uses Tectonic 0.17.0.
+From the project root with Python 3, Lean 4.33.1, Lake and Tectonic 0.17.0, run
 
 ```sh
-LEAN_NUM_THREADS=2 python3 scripts/check.py
+LEAN_NUM_THREADS=1 python3 scripts/check.py
 python3 scripts/table.py
 python3 scripts/paper.py
 ```
 
-The [replay](results/replay.txt) checks 504 declarations with empty axiom
-sets in 29 modules and replays the kernel from an empty environment.
-[Both finite calculations](results/table.txt) check the actual LaTeX tables.
-The last command checks the Lean receipt and declaration links, then builds
-the PDF and [standalone ZIP](output/TLCA-19-latex.zip) from the two source
-files in a clean directory.
+The [clean build](results/replay.txt) checks all 535 declarations in 30
+modules for empty axiom sets, tests [signatures and dependencies](scripts/Contracts.lean),
+and replays the proofs from an empty environment. The other commands check
+[both printed tables](results/table.txt) and build the PDF and standalone ZIP.
+PDF proof links use the full project tree.
 
-To build only the paper, unpack the LaTeX ZIP and run the following command
-in that directory. Tectonic fetches any missing packages on its first run.
+For the paper alone, unpack the standalone ZIP and run
+`SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted TLCA-19.tex`.
 
-```sh
-SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted TLCA-19.tex
-```
-
-See the [publication record](results/publication.md) for build and review evidence.
-
-[Lean guide](research/lean.md) · [Claims and limits](research/claims.md) · [Sources](sources/README.md) · [Reviews](reviews/README.md) · [Research state](STATE.md) · [Full project ZIP](output/TLCA-19-source.zip)
+[Lean guide](research/lean.md) · [Claims](research/claims.md) · [Sources](sources/README.md) · [Internal reviews](reviews/README.md) · [Build record](results/publication.md) · [Open question](STATE.md#open-question)

@@ -4,13 +4,16 @@
 Dezani-Ciancaglini and Lusin (ADL, 2004) supply the model. The application
 needs a predicate and an argument that it gives exactly the requested
 values. We give both in [Section 5 of the paper](../output/pdf/TLCA-19.pdf#page=10)
-and in [Lean](../Easy19/Prior.lean).
+and in [Lean](../Easy19/Prior.lean#L209). This is a deduction from
+their theorem. We have not located this sequence or the statement about
+its fixed points in their paper.
 
 **Priority for the combination remains unresolved.** We found no earlier
 statement identifying this sequence and proving that every member fails
 simple easiness. We found no matching earlier Lean verification either.
 The contribution we can document is a direct constructive proof for this
 explicit family, a uniform obstruction and a checked comparison with ADL.
+We also leave priority for the general fixed-point criterion open.
 
 ## What counts as the same result?
 
@@ -58,15 +61,14 @@ must work while keeping the projections distinct.
    $\omega\sim\top\to\omega$ and preserves $\top\not\le\omega$. Enumerating
    accepted types mathematically does not require the sequence of closed
    targets to be computable in the lambda calculus.
-5. **Prove both inclusions.** By [the numeral test](../Easy19/Readout.lean),
+5. **Prove both inclusions.** By [the numeral test](../Easy19/Readout.lean#L74),
    $s_j:A_i(r)$ exactly when $i=j$, for every proper $r$. A type of $V_j$
    therefore gives one of $\Omega\,s_j$. Conversely, if $\Omega:P\to D$
    and $s_j:P$, every generating arrow with $P\le A_i(r)$ has index $j$.
-   Its output is a type of $V_j$. By ADL Theorems 6 and 10, a finite meet
-   of generating arrows below $P\to D$ forces the meet of just those
-   applicable outputs below $D$. The empty meet is top. Closure under
-   meets and supertypes gives $V_j:D$. Other positions cannot contribute
-   spurious types.
+   Its output is a type of $V_j$. Thus all generators pass
+   [the observation](../Easy19/Readout.lean#L116) at input $P$ with
+   output filter $[V_j]$. This test is closed under meets and supertypes
+   and accepts top, so it accepts $P\to D$. Hence $V_j:D$.
 6. **Unfold.** In that same model,
    $E_j = \Omega\,s_j\,E_j = (\lambda x.N_j)\,E_j = N_j$.
    The type $r\to\top\to r$ distinguishes $K$ and $F$. Adding all
@@ -75,8 +77,8 @@ must work while keeping the projections distinct.
 
 ### What Lean checked
 
-The two proofs import [the same statements](../Easy19/FilterProblem.lean).
-In [Prior.lean](../Easy19/Prior.lean) `Prior.ADL22Omega` names the external
+The two proofs import [the same statements](../Easy19/FilterProblem.lean#L76).
+In [Prior.lean](../Easy19/Prior.lean#L35) `Prior.ADL22Omega` names the external
 input. It concerns predicates and the filter of one term. It mentions no
 numerals, targets or fixed points. `Applicable` imposes stronger tests on
 the predicate than ADL requires, allowing renaming, upward closure and
@@ -89,7 +91,7 @@ every basis, which gives every filter environment by
 [FilterTheory.eqn_iff_inEnv](../Easy19/FilterTheory.lean).
 The comparison imports none of Registry, Assembly, Simultaneous or
 FilterSequence. It leaves ADL's theorem as an explicit premise. The
-[independent direct proof](../Easy19/FilterSequence.lean) requires no such
+[independent direct proof](../Easy19/FilterSequence.lean#L69) requires no such
 premise. Identifying the mathematical definitions with the printed ones
 remains a matter for review.
 
@@ -125,17 +127,26 @@ external to the kernel check.
 
 ## What still needs its own argument?
 
-The deduction gives filter easiness and, by opposite assignments, pairwise
-beta distinctness. It gives no obstruction to simple easiness. The latter
-concerns exact type gain in **every** initial theory.
+The assignments imply filter easiness and, by opposite assignments,
+pairwise beta distinctness. Failure of simple easiness concerns a different
+quantifier. Exact type gain must be possible in **every** starting theory.
+
+The [full conditional deduction](../Easy19/Prior.lean#L244) applies the
+same realization input again, prescribing Scott successor $S$ for each
+$\Omega\,s_i$. In this second model all the fixed points satisfy $E_i=S\,E_i$.
+The [successor argument](../output/pdf/TLCA-19.pdf#page=9) uses one proper
+marker $r$ to block the same request $A_0(r)$ for every index. Only the old
+typing $\Omega\,s_i:A_0(r)\to A_1(r)$ must persist in an extension.
+The equation with successor is used in the starting theory. This step
+about exact extensions is separate from the ADL realization theorem.
 
 [Carraro and Salibra, Theorem 8.3](https://www.numdam.org/item/10.1051/ita/2012005.pdf#page=21)
 already answer TLCA 19. Their selected terms satisfy a bound by the identity
 that transfers to EITT filters. That bound precludes equality with $K$ in a
 nontrivial EITT model. Each of our terms can equal $K$ there. Their chosen
-class therefore cannot supply these witnesses. The one-atom obstruction here
-works for [every closed input](../Easy19/Family.lean), including the very
-same Scott numerals. The published product and Visser argument remains
+class therefore cannot supply these witnesses. The [one-atom tests](../Easy19/Family.lean)
+also cover every closed input and compute the [old filters](../Easy19/Invariant.lean)
+in those particular theories. The published product and Visser argument remains
 [conditional in Lean](../Easy19/Reconstruction.lean).
 
 Our [direct realization lemma](../Easy19/Assembly.lean) uses requests
@@ -146,6 +157,13 @@ theorem subsumes the other.
 
 ## Other routes and their limits
 
+- **Application and constant functions.** The [1978 and 1993 results](README.md#primary-texts)
+  cover recurrent heads and ordinary easiness under application. In
+  [Alessi and Lusin, §5](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf#page=13)
+  the constant-function argument also works in filter models for iterated
+  self-application. For a fixed point use $H=\lambda x.N$ and $t=H\,t$.
+  Applying this coordinatewise transfers simultaneous assignments from
+  the heads to the fixed points.
 - **Predicate methods.** [Dezani-Ciancaglini and Lusin (2002), Theorem 3.5](https://arxiv.org/pdf/cs/0211011#page=7)
   already describe filters by predicates. We use the later continuity
   conditions because membership depends on the growing theory.
@@ -182,8 +200,9 @@ theorem subsumes the other.
   an external input in [Graph.conditional](../Easy19/Graph.lean).
 - **A common target.** [Bucciarelli, Carraro, Favro and Salibra (2014)](https://ceur-ws.org/Vol-1231/long4.pdf)
   treat sets of mute terms equated simultaneously to a single target.
-  The quantifiers differ. See also the
-  [journal article](https://doi.org/10.1016/j.tcs.2015.12.024).
+  The [2016 article](https://doi.org/10.1016/j.tcs.2015.12.024)
+  also uses a common target for a fixed $n$ in [Theorem 7.9](https://www.academia.edu/94456497/Graph_easy_sets_of_mute_lambda_terms?force_claim_to_highlight=true).
+  Here targets vary independently with the index.
 - **Recent work.** The [2025 survey](https://doi.org/10.4230/LIPIcs.FSCD.2025.3)
   examines critical sequences, a different use of “sequence”.
   In [Sensible Intersection Type Theories (2026)](https://arxiv.org/abs/2603.04004)
@@ -196,7 +215,14 @@ theorem subsumes the other.
 
 ## Search record and limits
 
-Reviewed on 13 December 2026. We followed references back from the
+On 14 December 2026 we rechecked the original question, the separation,
+the continuity and model hypotheses, and the scope of ultraproduct
+compactness. Additional searches combined “simple easiness”, “filter-easy”,
+fixed points, successor, self-reference and $Y\Omega$. We checked the older
+closure arguments listed above and the indexed statement of the 2016
+graph theorem. These checks leave historical priority unsettled.
+
+The following citation screen is from 13 December 2026. We followed references back from the
 [question](https://tlca.di.unito.it/opltlca/opltlcasu26.html), Carraro and
 Salibra and the 2025 survey. Web and arXiv searches combined “filter-easy”,
 “simple easiness”, “easy sequences”, “graph easy”, “orthogonal system”,
@@ -230,7 +256,7 @@ and translations. These are bibliographic leads. We did not read 95 papers
 in full. The OpenAlex lists each fit on one page and matched the counts
 from the list queries. Three work summaries advertised more citations than
 the lists returned (adh 24, bs 19, mfcs 20). We used the smaller counts.
-Some theses and the complete 2016 mute-terms article were inaccessible.
+At that stage some theses and the complete 2016 mute-terms article were inaccessible.
 For those we relied on metadata, available abstracts or indexed excerpts.
 Different terminology, unindexed work and unpublished proofs remain possible.
 The positive deduction is the reason to credit the 2004 result.

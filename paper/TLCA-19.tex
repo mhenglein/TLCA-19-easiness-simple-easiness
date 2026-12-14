@@ -23,23 +23,24 @@
 \title{Simultaneous filter easiness for a sequence\\with no simple easy member}
 % No personal byline or affiliation is recorded for this working paper.
 \author{}
-\date{Working paper, 13 December 2026}
+\date{Working paper, 14 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 We give a computable sequence of pairwise \(\beta\)-inequivalent closed
-unsolvable terms with two properties. For every sequence of closed
-targets, one nontrivial filter model of a countable easy intersection
-type theory identifies each term with its target. Yet no term in the
-sequence is simple easy. The assignments follow by specializing a
-realization theorem of Alessi, Dezani-Ciancaglini and Lusin. We also
-give a direct constructive proof using finite labels for type equations.
-One atom and a five-element table rule out simple easiness. For each
-requested type, one conservative extension gives it to every member.
-What fails is exact control of the other types acquired. Lean~4 verifies
-the direct construction and obstruction. We compare this proof with
+unsolvable terms. For any sequence of closed targets, one nontrivial
+filter model identifies each term with its target. Yet one fixed
+request in a separate type theory rules out simple easiness for every
+member. The reason holds more generally. Every closed \(\beta\)-fixed
+point of a filter-easy head is filter-easy and fails simple easiness.
+Interpreting the head as Scott successor lets us use the types for
+zero and one to prove the failure. The simultaneous assignments follow
+from a realization theorem of Alessi, Dezani-Ciancaglini and Lusin.
+We also construct the countable type theory directly in Lean~4.
+One-atom examples show why acquiring an arbitrary type can be easier
+than controlling all the types acquired. We compare the result with
 Carraro and Salibra's solution of TLCA Problem~19.
 \end{abstract}
 
@@ -80,9 +81,10 @@ intersection type theory \(T\) and a type \(A\) of \(T\) such that
  [E_i]_T=[N_i]_T \quad\text{for every }i.
 \]
 The equalities hold in every filter environment. Every \(E_i\) is easy
-and filter-easy, and none is simple easy. These conclusions hold under
-each atomic comparison convention of \cref{sec:types}, for both the
-uniform and pointwise formulations of simple easiness.
+and filter-easy. There is also one starting theory \(T_0\) and one type
+\(Z\) in it for which no \(E_i\) admits an exact extension. Hence no
+member is simple easy, even pointwise. These conclusions hold under
+each atomic comparison convention of \cref{sec:types}.
 \end{theorem}
 
 The targets need not be computable. The model may depend on the entire
@@ -90,11 +92,13 @@ sequence of targets. For instance, prescribe \(K\) at zero and \(F\) at
 every positive position. Then \(E_0\,U\,V=U\) and
 \(E_{i+1}\,U\,V=V\) in one model with \(K\ne F\).
 
-The two arguments of \(\Omega\) in \eqref{eq:unfold} play different
-roles. A type recognizing \(s_i\) selects the output. Feeding the result
-back to itself makes an extra typing unavoidable in a separate, one-atom
-theory. The same syntax therefore supports the two proofs. The
-construction also gives an individual example with no numeral,
+We use \eqref{eq:unfold} twice. To assign \(N_i\) we make
+\(\Omega\,s_i\) the constant function \(\lambda x.N_i\). To disprove
+simple easiness we make every \(\Omega\,s_i\) the Scott successor in
+a separate model. Granting the type for zero would then force the
+type for one. Exactness would have to explain this implication using
+only the old types. The same tests that select the targets rule out
+such an explanation. The argument also covers
 \begin{equation}\label{eq:M}
  D=\lambda x.\Omega\,(x\,x),\qquad M=D\,D .
 \end{equation}
@@ -105,14 +109,16 @@ terms lie below the identity in the relevant models, which precludes
 identifying any one of them with the first projection in a nontrivial
 model. Our terms admit even this assignment at arbitrarily many positions.
 
-Easy sequences already occur in graph semantics \cite{bs} and in the
-syntactic argument of Manzonetto and Salibra \cite[Lemma~5]{ms}.
-The assignment clause of \cref{thm:main} follows from
-\cite[Theorems~22 and~27]{adl} by the specialization in
-\cref{sec:adl}. The additional issue is failure of simple easiness for
-\emph{those same terms}. We give a direct construction of the model
-and a uniform obstruction for all \(C(P)\). Our claims concern these
-proofs and their formal verification. We make no claim of priority.
+Ordinary easiness of the individual terms follows from known
+closure under application. See the recurrent-head case in
+\cite[Corollary~6]{jvz} and the general observation in
+\cite[Section~4]{bi}. Easy sequences already occur in graph semantics
+\cite{bs} and in the syntactic argument of Manzonetto and Salibra
+\cite[Lemma~5]{ms}. The assignment clause follows from
+\cite[Theorems~22 and~27]{adl} by the specialization in \cref{sec:adl}.
+Those results supply models. The argument about exact extensions
+for the same terms is in \cref{sec:obstruction}. We make no claim
+of priority for the combination or for the fixed-point criterion.
 
 \section{Terms, types and filter semantics}\label{sec:types}
 
@@ -294,7 +300,7 @@ introduction, whereas the same typing for \(F\) would give
 \begin{definition}[Exact extension]\label{def:exact}
 A conservative extension \(S\) of \(T\) preserves and reflects every
 old type inequality. We identify the old constants with their images
-under an injective renaming. For a closed unsolvable term \(t\) and
+under an injective renaming. For a closed term \(t\) and
 an old type \(Z\), the extension is \emph{exact} for this request if,
 for every type \(B\) of \(S\),
 \begin{equation}\label{eq:exact}
@@ -303,7 +309,7 @@ for every type \(B\) of \(S\),
  \exists C\text{ in }T.\
    (\vdash_T t:C\ \text{and}\ C\cap Z\le_S B).
 \end{equation}
-Simple easiness in the sense of Alessi and Lusin
+For a closed unsolvable term, simple easiness in the sense of Alessi and Lusin
 \cite[Definition~3.3]{al} requires one scheme supplying such extensions
 for all \(T,Z\). The pointwise formulation of Carraro and Salibra
 \cite[Definition~3.8]{cs} requires existence for each input.
@@ -466,28 +472,58 @@ For a type \(r\) in any EITT put
  A_{i+1}(r)=\top\to(A_i(r)\to r)\to r.
 \end{equation}
 Write \(A_i\) when \(r\) is fixed.
-\begin{lemma}\label{lem:tags}
-If \(\top\not\le r\), then in every basis
-\(s_j:A_i(r)\) holds exactly when \(i=j\).
+Put \(S=\lambda x\,z\,s.s\,x\) and \(S(t)=\lambda z\,s.s\,t\) with fresh
+binders. Thus \(s_{i+1}=S(s_i)\).
+\begin{lemma}[Scott tests]\label{lem:tags}
+For closed \(t\), a typing \(S(t):A_0\) implies \(\top\le r\), and
+\(S(t):A_{i+1}\) implies \(\top\le r\) or \(t:A_i\).
+Consequently, if \(\top\not\le r\), in every basis
+\(s_j:A_i\) holds exactly when \(i=j\).
 \end{lemma}
 \begin{proof}
-Matching indices give direct typings by abstraction and induction.
-Inverting \(s_0:A_{i+1}\) would give \(\top\le r\).
-Inverting \(s_{j+1}:A_0\) gives \(\top\le Q\to r\) for some \(Q\),
-again forcing \(\top\le r\) by upward closure of \(O(Q,\uparrow\top)\)
-and \eqref{eq:observe}.
-
-In the remaining case \(s_{j+1}:A_{i+1}\), inversion of \(s\,s_j\)
-gives \(s_j:Q\) and \(A_i\to r\le Q\to r\).
-Use \eqref{eq:observe} with input \(Q\) and output filter
+Inverting \(S(t):A_0\) gives \(\top\le Q\to r\) for some \(Q\).
+Upward closure of \(O(Q,\uparrow\top)\) gives \(\top\le r\).
+Inverting \(S(t):A_{i+1}\) gives \(t:Q\) and
+\(A_i\to r\le Q\to r\). Put
 \[
  X=\{B\mid \top\le B\ \text{or}\ Q\le A_i\}.
 \]
-It contains \(\top\). For a meet, either one of the premises gives
-\(Q\le A_i\) or both types lie above \(\top\). Upward closure is
-immediate. Now \(A_i\to r\) passes \(O(Q,X)\), so \(Q\to r\) passes
-as well. Thus \(r\in X\), which forces \(Q\le A_i\). Apply induction
-to \(s_j:A_i\).
+This is a filter. For a meet, one premise gives \(Q\le A_i\) or
+both types lie above \(\top\). Now \(A_i\to r\) passes \(O(Q,X)\),
+so \(Q\to r\) passes too. Thus \(r\in X\), giving \(\top\le r\)
+or \(Q\le A_i\). In the latter case subsumption gives \(t:A_i\),
+independently of the two bound variables.
+Finally \(s_0:A_{i+1}\) would give \(\top\le r\).
+Matching indices give direct typings by induction.
+\end{proof}
+
+\begin{lemma}[Reading the head]\label{lem:select}
+Fix closed terms \(V_i\). Suppose \([\Omega]\) is generated by types
+each above \(\top\) or above some \(A_j(r)\to B\) with
+\(\top\not\le r\) and \(B\in[V_j]\). Then
+\([\Omega\,s_i]\subseteq[V_i]\) for every \(i\).
+\end{lemma}
+\begin{proof}
+Invert \(\Omega\,s_i:C\) to obtain \(\Omega:P\to C\) and \(s_i:P\).
+Each generating type passes \(O(P,[V_i])\). Indeed, \(\top\) passes,
+and \(P\le A_j(r)\) implies \(s_i:A_j(r)\), so \(j=i\) by
+\cref{lem:tags}. Upward closure handles the supertypes.
+This observation is a filter. It contains \(P\to C\), giving
+\(C\in[V_i]\) by \eqref{eq:observe}.
+\end{proof}
+
+\begin{lemma}[Constant functions]\label{sec:class}
+In any class of models, arbitrary simultaneous assignments to heads
+\(H_i\) give arbitrary simultaneous assignments to closed terms
+\(t_i=_\beta H_i\,t_i\).
+\end{lemma}
+\begin{proof}
+For targets \(N_i\) assign \(H_i=\lambda x.N_i\) simultaneously.
+Then \(t_i=H_i\,t_i=(\lambda x.N_i)\,t_i=N_i\) in that model.
+This is the usual closure of easiness under application, applied
+coordinatewise. Alessi and Lusin already use the constant-function
+argument in filter models for iterated self-application
+\cite[Section~5]{al}.
 \end{proof}
 
 \begin{proposition}[Simultaneous assignment]\label{prop:assignment}
@@ -496,10 +532,9 @@ as in \eqref{eq:entries} in which \([E_i]=[N_i]\) for all \(i\),
 and \(A_0(r)\) separates \(K,F\).
 \end{proposition}
 \begin{proof}
-In each presentation request the arrows
-\(A_i(r)\to\top\to B\) for all \(i\) and all \(B\in[N_i]\).
-The tests commute with renaming, and maps preserve the typings of
-\(N_i\). By \cref{thm:realize} we obtain
+In each presentation request the arrows \(A_i(r)\to\top\to B\)
+for \(B\in[N_i]\). The tests commute with renaming and maps preserve
+typings. By \cref{thm:realize} we obtain
 \begin{equation}\label{eq:target}
  [\Omega]=\big\langle
    \{A_i(r)\to\top\to B\mid i\in\mathbb N,\ B\in[N_i]\}
@@ -508,21 +543,14 @@ The tests commute with renaming, and maps preserve the typings of
 Both sides use the final theory. By \cref{lem:proper,prop:laws},
 \(A_0(r)\) distinguishes the projections.
 
-Fix an index \(i\) and a basis. If \(N_i:B\), the corresponding arrow
-in \eqref{eq:target}, \(s_i:A_i\) and \(E_i:\top\) give \(E_i:B\)
-by \eqref{eq:unfold}. Conversely, unfold \(E_i:B\) and invert twice:
-\[
- \Omega:P\to Q\to B,\qquad s_i:P,\qquad E_i:Q
-\]
-for some \(P,Q\). Put \(X=[N_i]\). Every generator of
-\eqref{eq:target} passes \(O(P,O(Q,X))\). Indeed, if a generator at
-position \(k\) has \(P\le A_k\), then \(s_i:A_k\), so \(k=i\) by
-\cref{lem:tags}. Its output belongs to \(X\).
-The test is a filter and thus contains the whole left side, including
-\(P\to Q\to B\). Testing this arrow twice gives \(B\in X\).
-This proves equality even after combining generators by meets and
-subsumption. Apply \cref{prop:laws,lem:saturate} to pass to all
-environments and to the derived convention.
+Set \(V_i=\lambda x.N_i\). Each output \(\top\to B\) is a type of
+\(V_i\), so \cref{lem:select} gives \([\Omega\,s_i]\subseteq[V_i]\).
+Conversely, \(s_i:A_i(r)\) gives \(\Omega\,s_i:\top\to B\) whenever
+\(N_i:B\). These arrows generate \([V_i]\) by \cref{prop:laws},
+since \(N_i\) is closed and \(\top\to B\le P\to B\) for every \(P\).
+Thus \([\Omega\,s_i]=[V_i]\) for every \(i\). The calculation in
+\cref{sec:class} finishes the proof. Apply \cref{prop:laws,lem:saturate}
+for all environments and the derived convention.
 \end{proof}
 
 \begin{example}\label{ex:projections}
@@ -558,23 +586,21 @@ when no single closed program computes them.
 
 \section{An obstruction to simple easiness}\label{sec:obstruction}
 
-\subsection{Forced types of fixed points}\label{sec:fixed}
+\subsection{What exactness forces}\label{sec:fixed}
 
 For closed \(H\) set \(B_H=\lambda x.H\,(x\,x)\) and
 \(L_H=B_H\,B_H\). Thus \(L_H=_\beta H\,L_H\),
 \(M=L_\Omega\) and \(C(P)=L_{\Omega\,P}\).
+The following argument applies to any closed \(\beta\)-fixed point.
 
 \begin{lemma}\label{lem:forced}
-If \(H\) is closed and \(\vdash H:A\to B\), then
-\(\vdash L_H:A\) implies \(\vdash L_H:B\).
+If \(t=_\beta H\,t\) and \(\vdash H:A\to B\), then in every
+conservative extension \(\vdash t:A\) implies \(\vdash t:B\).
 \end{lemma}
 \begin{proof}
-Since \(H\) is closed, its typing holds in every basis.
-By application generation from \(B_H\,B_H:A\) we have
-\(B_H:R\to A\) and \(B_H:R\) for some \(R\). Put
-\(J=R\cap(R\to A)\). Then \(B_H:J\), while \(x:J\) gives \(x\,x:A\)
-and hence \(H\,(x\,x):B\). Thus \(B_H:J\to B\), proving \(L_H:B\).
-This uses typing rules alone, without a subject expansion hypothesis.
+The old derivation for \(H\) persists by induction, since every old
+inequality persists. Application gives \(H\,t:B\) and
+\cref{prop:laws} gives \(t:B\).
 \end{proof}
 
 \begin{proposition}[Obstruction]\label{prop:block}
@@ -592,6 +618,282 @@ the request \(Z\) also grants \(A\), so reflection gives
 \(U\cap Z\le_T B\). But \(\top\le_T U\), whence \(Z\le_T B\).
 Only old types are needed for these contradictions.
 \end{proof}
+
+\subsection{A fixed point of Scott successor}
+
+\begin{theorem}[Fixed-point obstruction]\label{thm:successor}
+Let \(H,t\) be closed and \(t=_\beta H\,t\). If \(H\) is filter-easy,
+then \(t\) is filter-easy and fails pointwise simple easiness.
+For failure alone it suffices that \(H=S\) in one nontrivial EITT
+model.
+\end{theorem}
+\begin{proof}
+The positive claim follows from \cref{sec:class}. In a model with
+\(H=S\), fix a type \(r\) and write \(A=A_0(r)\), \(B=A_1(r)\).
+The term \(S\) has type \(A\to B\), hence so does \(H\).
+By \cref{lem:forced}, granting \(t:A\) forces \(t:B\). Only this
+typing of \(H\) has to persist in the extension.
+
+Suppose an exact extension at \(A\) exists. By the reflection
+argument of \cref{prop:block} some old type \(U\) of \(t\) satisfies
+\(U\cap A\le B\) in the starting theory. There \(t=S(t)\).
+Let \(X\) be the types of \(\lambda s.s\,t\) under \(z:\top\).
+Since \(S(t):U\), the abstraction argument of \cref{lem:inv} gives
+\(U\in O(\top,X)\). Also \(A=r\to\top\to r\) passes this test:
+if \(\top\le r\), universal typing and subsumption give
+\(\lambda s.s\,t:\top\to r\). Hence \(B\) passes too. As
+\(B=\top\to(A\to r)\to r\), this gives \(S(t):B\).
+
+The two inversions in \cref{lem:tags} now give \(\top\le r\).
+Indeed the successor inversion gives either this inequality or
+\(t:A\), and in the latter case \(S(t):A\) gives it by zero
+inversion. Thus for each proper \(r\) the request \(A_0(r)\) fails.
+If every request succeeded, every type would lie above \(\top\)
+and \(K,F\) would have equal filters.
+\end{proof}
+
+\begin{corollary}\label{cor:uniform}
+One theory and one request rule out exactness for every closed
+\(t=_\beta\Omega\,P\,t\) with \(P\) closed.
+\end{corollary}
+\begin{proof}
+Use the unindexed construction of \cref{cor:program} with
+\(\Omega=\lambda p.S\). The base atom \(r\) is proper by
+\cref{lem:proper}. Now \(\Omega\,P=S\) for every input, so the
+same request \(A_0(r)\) fails by \cref{thm:successor}.
+\end{proof}
+
+\subsection{Completing the separation}\label{sec:complete}
+
+\begin{lemma}\label{lem:cancel}
+The terms \(M\) and \(C(P)\) are unsolvable for closed \(P\). For
+closed \(P,Q\),
+\[
+ C(P)=_\beta C(Q)\quad\Longleftrightarrow\quad P=_\beta Q .
+\]
+\end{lemma}
+\begin{proof}
+The only redex of \(\Omega\) contracts to itself. A reduct of
+\(\Omega\,U_1\cdots U_k\) therefore retains that head and has as
+arguments reducts of the \(U_j\). A reduct of a head normal form
+retains its leading abstractions and head variable. Unfolding \(M\)
+or \(C(P)\) once, confluence rules out convertibility to a head normal
+form. If \(C(P)=_\beta C(Q)\), take a common reduct after unfolding.
+Its first argument is a common reduct of \(P,Q\). Congruence gives
+the converse.
+\end{proof}
+
+Thus deciding \(\beta\)-equality on this family would decide it on all
+closed terms. This observation needs no normalization assumption.
+
+\begin{proof}[Proof of \cref{thm:main}]
+Equations \eqref{eq:scott} and \eqref{eq:family} give a computable
+sequence of closed terms. Use \cref{prop:assignment} for the common
+model. Assign opposite projections at two distinct indices. A
+\(\beta\)-equality would identify those projections, contrary to the
+separating type. By taking a constant target sequence we obtain
+filter easiness of each member, and hence easiness by consistency of
+the induced theory. Apply \cref{lem:cancel,cor:uniform} for the remaining
+claims. The obstruction uses the same request in both conventions
+and rules out even a pointwise extension.
+\end{proof}
+
+By \cref{cor:program,thm:successor,lem:cancel} the individual \(M\)
+and every \(C(P)\) have the same separation properties.
+\Cref{sec:gain} will show that they can nevertheless acquire every
+requested type in suitable conservative extensions.
+
+\section{Comparison with earlier realization methods}\label{sec:adl}
+
+\subsection{An application of the continuous predicate theorem}
+
+There is a second route to the assignment clause of \cref{thm:main}.
+The simple easy term to which we apply the published theorem is the
+common head \(\Omega\). No assumption about simple easiness of
+\(E_i\) enters the argument.
+
+Alessi, Dezani-Ciancaglini and Lusin (ADL) write \(W_4\) for our
+looping term and \(\Omega\) for our greatest type. In their terminology
+a predicate on pointed EITTs \((S,D)\) is continuous if it persists
+through conservative extensions and, whenever it holds at a union of
+an increasing chain, it holds at some stage
+\cite[Definitions~17 and~20]{adl}. We use the following consequence
+of their theorem.
+
+\begin{theorem}[ADL, specialized to \(\Omega\)]\label{thm:adl}
+Let \(Q\) satisfy the continuity conditions of
+\cite[Definition~20]{adl} and accept the greatest type in each
+theory. Then there is a countable EITT \(T\) with a type \(r\) satisfying
+\(\top\not\le_T r\), in which
+\[
+ [\Omega]_T=\big\langle\{D\mid Q(T,D)\}\big\rangle .
+\]
+\end{theorem}
+\begin{proof}[Source of the assertion]
+Simple easiness of \(W_4\) is \cite[Theorem~27]{adl}, also
+\cite[Theorem~4.5]{al}. Apply \cite[Theorem~22]{adl}.
+The proper type comes from its proof. Starting with Scott's two-point
+construction, the authors preserve the inequality \(\top\not\le\omega\)
+for the initial atom \(\omega\sim\top\to\omega\). Their countable
+chain yields a countable language. This is the external input to the
+second argument.
+\end{proof}
+
+\begin{proposition}\label{prop:adl}
+\Cref{thm:adl} implies simultaneous assignment for the sequence
+\((\Omega\,s_i)_i\), hence also for \((E_i)_i\).
+\end{proposition}
+\begin{proof}
+Fix closed targets \(V_i\). In an arbitrary EITT \(S\) put
+\begin{equation}\label{eq:query}
+\begin{split}
+ Q(S,D)\quad\Longleftrightarrow\quad&
+  \top\le_S D\quad\text{or}\\
+ &\exists i,r,B.\ \top\not\le_S r,\quad
+       \vdash_S V_i:B,\quad (A_i(r)\to B)\le_S D .
+\end{split}
+\end{equation}
+We allow every proper type \(r\), so there is no distinguished name
+to maintain across theories. The first disjunct keeps the accepted
+set nonempty and adds nothing to the generated filter. The predicate
+respects equivalent types.
+
+A conservative extension transports the derivation and comparisons,
+using reflection to preserve the negative comparison. Conversely,
+in a union choose a stage containing the names in \(D,r,B\) and in
+the entire finite typing derivation, including intermediate argument
+types and subsumptions. Each comparison between types from that stage
+reflects to it. Indeed a derivation of the comparison in the union uses
+finitely many rules, hence holds at a later stage. Replay the typing
+at the chosen stage. Properness there follows by preservation into the
+union. The case \(\top\le_S D\) only requires the names of \(D\).
+This proves continuity. In particular we never assume that a typing
+reflects to an earlier stage just because its conclusion uses old names.
+
+Apply \cref{thm:adl}. The predicate \eqref{eq:query} gives exactly
+the upper bound required in \cref{lem:select}. For the other inclusion
+take any proper \(r\). Each \(V_j:B\) gives \(\Omega:A_j(r)\to B\),
+hence \(\Omega\,s_j:B\). Thus the heads take all prescribed values.
+Use \cref{prop:laws,lem:saturate} for nontriviality, environments and
+the derived convention. Taking \(V_j=\lambda x.N_j\) gives the
+assignments for \(E_j\) by \cref{sec:class}.
+\end{proof}
+
+There is also a conditional route to the \emph{whole} theorem.
+Apply \cref{prop:adl} a second time with \(V_j=S\) for every \(j\).
+A single proper type \(r\) in this second model gives the shared
+failed request \(A_0(r)\) by \cref{thm:successor}. Distinctness and
+unsolvability follow as before. The published realization theorem
+supplies the two models. The inference about exactness uses the
+fixed-point argument of \cref{sec:obstruction}.
+
+Both \eqref{eq:target} and \eqref{eq:query} use typings in the final
+model. The direct construction names the root and requests only the
+generating arrows for the constant functions. The ADL predicate allows
+all proper markers and all output types. The hypotheses differ too.
+\Cref{thm:realize} allows maps identifying names, whereas ADL uses
+conservative extensions and unions. We have not established that
+either general theorem subsumes the other.
+
+\section{Other forms of simultaneous easiness}\label{sec:other}
+
+\subsection{Finite selection}\label{sec:selection}
+
+The syntactic argument works with a more general hypothesis on the
+inputs. We adapt the Church numeral argument of Manzonetto and Salibra
+\cite[Lemma~5]{ms}, using eventual agreement to give the theory
+explicitly.
+
+\begin{definition}
+A sequence of closed terms \(P_i\) is \emph{finitely selectable} if for
+every closed target sequence \(N_i\) and every \(k\) some closed
+selector \(G\) satisfies \(G\,P_i=_\beta N_i\) whenever \(i<k\).
+\end{definition}
+
+\begin{proposition}\label{prop:select}
+If \(H\) is easy and \((P_i)\) is finitely selectable, then
+\((H\,P_i)\) is an easy sequence. In particular \((C(P_i))\) is
+an easy sequence with no simple easy member.
+\end{proposition}
+\begin{proof}
+For fixed targets put \(p\equiv q\) when there is a threshold \(k\)
+such that every selector \(G\) for the first \(k\) positions makes
+\(p=q\) derivable from \(\beta\) and \(H=G\).
+Longer selectors suffice for shorter prefixes. The relation contains
+\(\beta\) and is a congruence stable under substitution. For two
+premises use the sum of their thresholds. If \(K\equiv F\), choose
+a selector at the witnessing threshold, contradicting easiness of
+\(H\). Each \(H\,P_i=N_i\) holds with threshold \(i+1\). This avoids
+a simultaneous choice of selectors.
+
+Take \(H=\Omega\), which is easy by \cref{cor:program} or the
+syntactic argument in \cref{sec:syntactic}. Use targets
+\(\lambda x.N_i\) and unfold as in \cref{sec:class}. Apply
+\cref{cor:uniform} at each input.
+\end{proof}
+
+\begin{example}\label{ex:lookup}
+For Scott numerals take \(R_0(N)=I\) and define
+\[
+ R_{k+1}(N)=\lambda n.n\,N_0\,R_k(N'),\qquad N'_i=N_{i+1}.
+\]
+Induction gives \(R_k(N)\,s_i=_\beta N_i\) for \(i<k\).
+For example \(R_2(N)\,s_1\) reduces to \(R_1(N')\,s_0\), then to
+\(N_1\). With targets \(K,F,I,I,\ldots\) one consistent theory gives
+\(E_0\,U\,V=U\), \(E_1\,U\,V=V\) and \(E_i\,U=U\) for \(i\ge2\).
+\end{example}
+
+A repeated \(\beta\)-class of inputs precludes arbitrary independent
+outputs, by assigning opposite projections. Finite selection suffices
+for syntactic consistency. The direct filter proof additionally uses
+the type tests in \cref{lem:tags}.
+
+\subsection{Graph models}\label{sec:graph}
+
+A graph web has an injective pairing \(p\) of a finite set of tokens
+and a token into the token set. Fix any token \(d\). Define
+\begin{equation}\label{eq:tokens}
+ e_0=p(\{d\},p(\varnothing,d)),\qquad
+ e_{i+1}=p(\varnothing,p(\{p(\{e_i\},d)\},d)).
+\end{equation}
+
+\begin{lemma}\label{lem:tokens}
+In every such web \(e_i\) belongs to the interpretation of \(s_j\)
+if and only if \(i=j\).
+\end{lemma}
+\begin{proof}
+At a token \(p(A,x)\), abstraction tests the body at \(x\) with the
+bound variable interpreted by \(A\). The zero test assigns \(\{d\}\)
+to the first variable and the empty set to the second. It accepts
+zero and rejects every successor. A successor test gives the first
+variable the empty set, excluding zero. The second variable gets only
+\(p(\{e_i\},d)\). Applied to \(s_j\), this yields \(d\) exactly when
+\(s_j\) contains \(e_i\), by injectivity. Induction proves the claim.
+For instance \(e_1\) accepts \(s_1\), immediately rejects \(s_0\)
+and rejects \(s_2\) since \(e_0\) fails on \(s_1\).
+\end{proof}
+
+\begin{corollary}[Using Berline and Salibra]\label{cor:graph}
+The same sequence \((E_i)\) is graph-easy.
+\end{corollary}
+\begin{proof}
+Before substituting any pairing, \eqref{eq:tokens} describes finite
+symbolic trees. The lemma supplies the orthogonal system of
+representatives for the empty partial pair in the sense of
+\cite[Definitions~32--33]{bs}. Theorem~37 of that manuscript gives
+graph easiness of \((\Omega\,s_i)\). Applying it to the targets
+\(\lambda x.N_i\) gives the required graph model by \cref{sec:class}.
+\end{proof}
+
+The graph-model existence theorem is external to this argument's
+formalization. Neither the direct filter proof nor the finite selection
+proof requires it.
+
+\section{One-atom tests and conservative type gain}\label{sec:gain}
+
+The proof of \cref{thm:main} is complete without finite tables.
+We retain two one-atom calculations for a stronger description of
+the old filters and a larger class of failed requests.
 
 \subsection{One atom and two certificates}\label{sec:tables}
 
@@ -615,6 +917,13 @@ In \(T_6\) the analogous calculation gives \(x\,x:a\to b\),
 The derivations persist under conservative extension. By
 \cref{lem:forced}, granting \(a\) forces \(b\) for each indicated term.
 We must exclude \emph{every} old type that could explain this consequence.
+
+For these particular fixed points the forcing step also has a
+typing-only proof. Given \(B_H\,B_H:A\), inversion gives
+\(B_H:R\to A\) and \(B_H:R\). Put \(J=R\cap(R\to A)\).
+Then \(B_H:J\), while \(x:J\) gives \(x\,x:A\) and hence
+\(H\,(x\,x):B\) whenever \(H:A\to B\) in every basis.
+Thus \(B_H:J\to B\), proving \(L_H:B\).
 
 \begin{table}[hbp]
 \centering
@@ -730,245 +1039,7 @@ then accept \(b\to a\), forcing \(\top\le a\), contradicted by \(m\).
 Thus \(a\not\le Z\).
 \end{example}
 
-\subsection{Completing the separation}\label{sec:complete}
-
-\begin{lemma}\label{lem:cancel}
-The terms \(M\) and \(C(P)\) are unsolvable for closed \(P\). For
-closed \(P,Q\),
-\[
- C(P)=_\beta C(Q)\quad\Longleftrightarrow\quad P=_\beta Q .
-\]
-\end{lemma}
-\begin{proof}
-The only redex of \(\Omega\) contracts to itself. A reduct of
-\(\Omega\,U_1\cdots U_k\) therefore retains that head and has as
-arguments reducts of the \(U_j\). A reduct of a head normal form
-retains its leading abstractions and head variable. Unfolding \(M\)
-or \(C(P)\) once, confluence rules out convertibility to a head normal
-form. If \(C(P)=_\beta C(Q)\), take a common reduct after unfolding.
-Its first argument is a common reduct of \(P,Q\). Congruence gives
-the converse.
-\end{proof}
-
-Thus deciding \(\beta\)-equality on this family would decide it on all
-closed terms. This observation needs no normalization assumption.
-
-\begin{proof}[Proof of \cref{thm:main}]
-Equations \eqref{eq:scott} and \eqref{eq:family} give a computable
-sequence of closed terms. Use \cref{prop:assignment} for the common
-model. Assign opposite projections at two distinct indices. A
-\(\beta\)-equality would identify those projections, contrary to the
-separating type. By taking a constant target sequence we obtain
-filter easiness of each member, and hence easiness by consistency of
-the induced theory. Apply \cref{lem:cancel,cor:failure} for the remaining
-claims. The obstruction uses the same request in both conventions
-and rules out even a pointwise extension.
-\end{proof}
-
-By \cref{cor:program,cor:failure,lem:cancel} the individual \(M\)
-and every \(C(P)\) have the same separation properties.
-\Cref{sec:gain} will show that they can nevertheless acquire every
-requested type in suitable conservative extensions.
-
-\section{Comparison with earlier realization methods}\label{sec:adl}
-
-\subsection{An application of the continuous predicate theorem}
-
-There is a second route to the assignment clause of \cref{thm:main}.
-The simple easy term to which we apply the published theorem is the
-common head \(\Omega\). No assumption about simple easiness of
-\(E_i\) enters the argument.
-
-Alessi, Dezani-Ciancaglini and Lusin (ADL) write \(W_4\) for our
-looping term and \(\Omega\) for our greatest type. In their terminology
-a predicate on pointed EITTs \((S,D)\) is continuous if it persists
-through conservative extensions and, whenever it holds at a union of
-an increasing chain, it holds at some stage
-\cite[Definitions~17 and~20]{adl}. We use the following consequence
-of their theorem.
-
-\begin{theorem}[ADL, specialized to \(\Omega\)]\label{thm:adl}
-Let \(Q\) satisfy the continuity conditions of
-\cite[Definition~20]{adl} and accept the greatest type in each
-theory. Then there is a countable EITT \(T\) with a type \(r\) satisfying
-\(\top\not\le_T r\), in which
-\[
- [\Omega]_T=\big\langle\{D\mid Q(T,D)\}\big\rangle .
-\]
-\end{theorem}
-\begin{proof}[Source of the assertion]
-Simple easiness of \(W_4\) is \cite[Theorem~27]{adl}, also
-\cite[Theorem~4.5]{al}. Apply \cite[Theorem~22]{adl}.
-The proper type comes from its proof. Starting with Scott's two-point
-construction, the authors preserve the inequality \(\top\not\le\omega\)
-for the initial atom \(\omega\sim\top\to\omega\). Their countable
-chain yields a countable language. This is the external input to the
-second argument.
-\end{proof}
-
-\begin{proposition}\label{prop:adl}
-\Cref{thm:adl} implies simultaneous assignment for the sequence
-\((\Omega\,s_i)_i\), hence also for \((E_i)_i\).
-\end{proposition}
-\begin{proof}
-Fix closed targets \(V_i\). In an arbitrary EITT \(S\) put
-\begin{equation}\label{eq:query}
-\begin{split}
- Q(S,D)\quad\Longleftrightarrow\quad&
-  \top\le_S D\quad\text{or}\\
- &\exists i,r,B.\ \top\not\le_S r,\quad
-       \vdash_S V_i:B,\quad (A_i(r)\to B)\le_S D .
-\end{split}
-\end{equation}
-We allow every proper type \(r\), so there is no distinguished name
-to maintain across theories. The first disjunct keeps the accepted
-set nonempty and adds nothing to the generated filter. The predicate
-respects equivalent types.
-
-A conservative extension transports the derivation and comparisons,
-using reflection to preserve the negative comparison. Conversely,
-in a union choose a stage containing the names in \(D,r,B\) and in
-the entire finite typing derivation, including intermediate argument
-types and subsumptions. Each comparison between types from that stage
-reflects to it. Indeed a derivation of the comparison in the union uses
-finitely many rules, hence holds at a later stage. Replay the typing
-at the chosen stage. Properness there follows by preservation into the
-union. The case \(\top\le_S D\) only requires the names of \(D\).
-This proves continuity. In particular we never assume that a typing
-reflects to an earlier stage just because its conclusion uses old names.
-
-Apply \cref{thm:adl}. For any proper \(r\) the type \(V_j:B\)
-gives \(\Omega:A_j(r)\to B\), hence \(\Omega\,s_j:B\).
-For the reverse implication, invert \(\Omega\,s_j:B\) to obtain
-\(\Omega:P\to B\) and \(s_j:P\). For every witness in \eqref{eq:query}
-with \(P\le A_i(r)\), \cref{lem:tags} gives \(i=j\). Thus every accepted
-type passes \(O(P,[V_j])\), including its supertypes. The filter
-contains \(P\to B\), so \(V_j:B\). This proves equality for all
-positions simultaneously.
-
-Finally choose \(V_j=\lambda x.N_j\), with an unused binder. In that
-one model,
-\[
- [E_j]=[\Omega\,s_j\,E_j]=[(\lambda x.N_j)\,E_j]=[N_j]
- \qquad(j\in\mathbb N).
-\]
-Use \cref{prop:laws,lem:saturate} for nontriviality, environments and
-the second atomic convention.
-\end{proof}
-
-The direct request \eqref{eq:target} has two arrows and uses \(N_i\).
-The one-arrow predicate \eqref{eq:query} uses the constant function
-\(\lambda x.N_i\) in the last step. Both use target typings in the
-final model. The hypotheses on requests differ.
-\Cref{thm:realize} allows maps identifying names, whereas the ADL
-argument uses conservative extensions and unions. We have not
-established that either general theorem subsumes the other.
-
-\subsection{Fixed points in a class of models}\label{sec:class}
-
-The last step is independent of filter semantics. Whenever a class
-of models realizes arbitrary simultaneous targets for closed
-\((H_i)_i\), it does so for \((L_{H_i})_i\). Choose constant functions
-as above and use \(L_H=_\beta H\,L_H\). In particular any single
-easy term for that class gives an easy fixed point for the same
-class. For \(M\) this also follows from the filter model construction
-for \(\Omega\) in \cite[Theorems~3.5 and~4.5]{al}.
-
-\section{Other forms of simultaneous easiness}\label{sec:other}
-
-\subsection{Finite selection}\label{sec:selection}
-
-The syntactic argument works with a more general hypothesis on the
-inputs. We adapt the Church numeral argument of Manzonetto and Salibra
-\cite[Lemma~5]{ms}, using eventual agreement to give the theory
-explicitly.
-
-\begin{definition}
-A sequence of closed terms \(P_i\) is \emph{finitely selectable} if for
-every closed target sequence \(N_i\) and every \(k\) some closed
-selector \(G\) satisfies \(G\,P_i=_\beta N_i\) whenever \(i<k\).
-\end{definition}
-
-\begin{proposition}\label{prop:select}
-If \(H\) is easy and \((P_i)\) is finitely selectable, then
-\((H\,P_i)\) is an easy sequence. In particular \((C(P_i))\) is
-an easy sequence with no simple easy member.
-\end{proposition}
-\begin{proof}
-For fixed targets put \(p\equiv q\) when there is a threshold \(k\)
-such that every selector \(G\) for the first \(k\) positions makes
-\(p=q\) derivable from \(\beta\) and \(H=G\).
-Longer selectors suffice for shorter prefixes. The relation contains
-\(\beta\) and is a congruence stable under substitution. For two
-premises use the sum of their thresholds. If \(K\equiv F\), choose
-a selector at the witnessing threshold, contradicting easiness of
-\(H\). Each \(H\,P_i=N_i\) holds with threshold \(i+1\). This avoids
-a simultaneous choice of selectors.
-
-Take \(H=\Omega\), which is easy by \cref{cor:program} or the
-syntactic argument in \cref{sec:syntactic}. Use targets
-\(\lambda x.N_i\) and unfold as in \cref{sec:class}. Apply
-\cref{cor:failure} at each input.
-\end{proof}
-
-\begin{example}\label{ex:lookup}
-For Scott numerals take \(R_0(N)=I\) and define
-\[
- R_{k+1}(N)=\lambda n.n\,N_0\,R_k(N'),\qquad N'_i=N_{i+1}.
-\]
-Induction gives \(R_k(N)\,s_i=_\beta N_i\) for \(i<k\).
-For example \(R_2(N)\,s_1\) reduces to \(R_1(N')\,s_0\), then to
-\(N_1\). With targets \(K,F,I,I,\ldots\) one consistent theory gives
-\(E_0\,U\,V=U\), \(E_1\,U\,V=V\) and \(E_i\,U=U\) for \(i\ge2\).
-\end{example}
-
-A repeated \(\beta\)-class of inputs precludes arbitrary independent
-outputs, by assigning opposite projections. Finite selection suffices
-for syntactic consistency. The direct filter proof additionally uses
-the type tests in \cref{lem:tags}.
-
-\subsection{Graph models}\label{sec:graph}
-
-A graph web has an injective pairing \(p\) of a finite set of tokens
-and a token into the token set. Fix any token \(d\). Define
-\begin{equation}\label{eq:tokens}
- e_0=p(\{d\},p(\varnothing,d)),\qquad
- e_{i+1}=p(\varnothing,p(\{p(\{e_i\},d)\},d)).
-\end{equation}
-
-\begin{lemma}\label{lem:tokens}
-In every such web \(e_i\) belongs to the interpretation of \(s_j\)
-if and only if \(i=j\).
-\end{lemma}
-\begin{proof}
-At a token \(p(A,x)\), abstraction tests the body at \(x\) with the
-bound variable interpreted by \(A\). The zero test assigns \(\{d\}\)
-to the first variable and the empty set to the second. It accepts
-zero and rejects every successor. A successor test gives the first
-variable the empty set, excluding zero. The second variable gets only
-\(p(\{e_i\},d)\). Applied to \(s_j\), this yields \(d\) exactly when
-\(s_j\) contains \(e_i\), by injectivity. Induction proves the claim.
-For instance \(e_1\) accepts \(s_1\), immediately rejects \(s_0\)
-and rejects \(s_2\) since \(e_0\) fails on \(s_1\).
-\end{proof}
-
-\begin{corollary}[Using Berline and Salibra]\label{cor:graph}
-The same sequence \((E_i)\) is graph-easy.
-\end{corollary}
-\begin{proof}
-Before substituting any pairing, \eqref{eq:tokens} describes finite
-symbolic trees. The lemma supplies the orthogonal system of
-representatives for the empty partial pair in the sense of
-\cite[Definitions~32--33]{bs}. Theorem~37 of that manuscript gives
-graph easiness of \((\Omega\,s_i)\). Applying it to the targets
-\(\lambda x.N_i\) gives the required graph model by \cref{sec:class}.
-\end{proof}
-
-The graph-model existence theorem is external to this argument's
-formalization. Neither the direct filter proof nor the finite selection
-proof requires it.
-
-\section{Conservative type gain and the identity bound}\label{sec:gain}
+\subsection{Giving the requested type}
 
 \begin{theorem}[Type gain]\label{thm:gain}
 Given any EITT \(T\) and type \(Z\) in it, some conservative extension
@@ -1035,9 +1106,18 @@ common extension can supply any one requested type to the whole
 family. The negative result here is uniform in the input, whereas
 independent assignment requires distinguished inputs.
 
-It remains to determine which input sequences admit such assignments
-in countable EITT models beyond the Scott tests used here. The
-five-element lower bound in \cref{sec:minimum} concerns a specific
+We leave the following question open. Suppose \((P_i)\) is a
+finitely selectable sequence of closed terms. For every sequence
+\((N_i)\) of closed terms, does some countable EITT \(T\) satisfy
+\[
+ [K]_T\ne[F]_T,\qquad [C(P_i)]_T=[N_i]_T\quad\text{for all }i?
+\]
+The Scott tests isolate an index against all other inputs, while
+a finite selector need only work on its prefix. Compactness for
+broader classes of filter models \cite[Theorem~3.3 and p.~74]{bcs}
+does not by itself ensure a countable EITT presentation.
+
+The five-element lower bound in \cref{sec:minimum} concerns a specific
 certificate. It gives no general minimum for counterexample terms,
 the six-element table or other proof methods. The full ADL, graph
 and product constructions also remain separate formalization problems.
@@ -1311,21 +1391,22 @@ choices of quantifier in \cref{def:exact} and the two atomic tests
 in \cref{def:eitt} are separate parameters. The main result has no
 external theorem as a Lean hypothesis.
 
-% Pin links to the audited proof sources. This edition changes no Lean files.
-\newcommand{\leanref}[3]{\href{https://github.com/mhenglein/TLCA-19-easiness-simple-easiness/blob/6b8cc756e1b02a6f5d2fdcdeb18749c5c508145d/Easy19/#1.lean\#L#2}{\texttt{#3}}}
+% The proof revision is local. Resolve proof links in the project archive.
+\newcommand{\proofrevision}{de54a9080270e36c19c9a38f5095198687e2d2ff}
+\newcommand{\leanref}[3]{\href{../../Easy19/#1.lean\#L#2}{\texttt{#3}}}
 
-The links in \cref{tab:lean} point to declarations at the audited
-source revision. The statement
-\leanref{FilterProblem}{51}{SemanticAssignments} places both the
-model and the type distinguishing \(K,F\) outside the index quantifier.
-The theorem \leanref{FilterSequence}{83}{Simultaneous.both} gives
-the two atomic conventions. The equational statement additionally
-requires a single proper congruence stable under substitution.
+The audited proof revision is
+\texttt{\proofrevision}. Declaration links refer to the accompanying
+project tree, relative to \texttt{output/pdf/}. The
+\leanref{FilterProblem}{76}{Combined} statement places one model
+and one separating type before all indices and environments.
+A separate existential fixes the failed request before the indices.
+Both formulations fail under each atomic rule.
 
-For \cref{thm:main}, \texttt{Simultaneous.separation} includes the
-two readings of simple easiness paired as in the sources.
-Apply \texttt{Family.separation} at \(P=s_i\) for both quantifier
-orders under either atomic convention.
+The theorem \leanref{FilterSequence}{87}{Simultaneous.separation} pairs
+the formulations as in the sources. The denotational statement is
+\leanref{FilterProblem}{50}{SemanticAssignments}. Its two instances
+appear together in \leanref{FilterSequence}{83}{Simultaneous.both}.
 
 \begin{table}[tbp]
 \centering
@@ -1334,25 +1415,28 @@ orders under either atomic convention.
 \toprule
 Mathematical statement & Lean declaration\\
 \midrule
-\Cref{thm:main} & \leanref{FilterSequence}{87}{Simultaneous.separation}\\
-All filter environments & \leanref{FilterSequence}{58}{Simultaneous.environment}\\
+\Cref{thm:main} & \leanref{FilterSequence}{69}{Simultaneous.combined}\\
+All filter environments & \leanref{FilterSequence}{59}{Simultaneous.environment}\\
 \Cref{def:easy}, least congruence & \leanref{Syntax}{206}{Easy}, \leanref{Congruence}{46}{theory\_iff}\\
-\Cref{def:exact} & \leanref{Types}{120}{ExactTypes}, \leanref{Types}{129}{Pointwise}, \leanref{Types}{133}{ByScheme}\\
+\Cref{def:exact} & \leanref{Types}{139}{ExactTypes}, \leanref{Types}{148}{Pointwise}, \leanref{Types}{152}{ByScheme}\\
 \Cref{prop:laws}, arbitrary filters & \leanref{FilterLaws}{89}{FilterLaws.action}\\
-Equality in every environment & \leanref{FilterTheory}{425}{FilterTheory.eqn\_iff\_inEnv}\\
-\Cref{lem:omega} & \leanref{Registry}{164}{Registry.exact\_omega}\\
+Equality in every environment & \leanref{FilterTheory}{433}{FilterTheory.eqn\_iff\_inEnv}\\
+\Cref{lem:omega} & \leanref{Registry}{153}{Registry.exact\_omega}\\
 \Cref{thm:realize}, entries & \leanref{Assembly}{133}{Registry.justified}, \leanref{Assembly}{204}{Registry.full}\\
 \Cref{thm:realize}, filter & \leanref{Assembly}{219}{Registry.realization}\\
-\Cref{lem:tags,prop:assignment} & \leanref{Readout}{60}{Readout.number\_tag}, \leanref{Readout}{118}{Readout.read}\\
-\Cref{ex:projections} & \leanref{FilterSequence}{97}{Simultaneous.example\_targets}\\
-\Cref{cor:program} & \leanref{FilterSequence}{38}{Simultaneous.family}\\
-\Cref{lem:forced,lem:old} & \leanref{Separation}{7}{fixed\_forces}, \leanref{Invariant}{20}{Test.old\_types}\\
-\Cref{prop:block} & \leanref{Types}{149}{obstruction}, \leanref{Invariant}{41}{exact\_consequence}\\
-\Cref{cor:failure}, all readings & \leanref{Family}{94}{Family.separation}, \leanref{Separation}{70}{all\_readings}\\
-\Cref{cor:failure}, requests & \leanref{Invariant}{55}{Test.unary\_request}, \leanref{Invariant}{69}{Test.original\_request}\\
-\Cref{ex:strict} & \leanref{Invariant}{80}{Test.request\_example}, \leanref{Invariant}{96}{Test.request\_strict}\\
+\Cref{lem:tags,prop:assignment} & \leanref{Readout}{74}{Readout.number\_tag}, \leanref{Readout}{160}{Readout.read}\\
+\Cref{ex:projections} & \leanref{FilterSequence}{101}{Simultaneous.example\_targets}\\
+\Cref{cor:program} & \leanref{FilterSequence}{42}{Simultaneous.family}\\
+\Cref{lem:select} & \leanref{Readout}{116}{Readout.select}, \leanref{Readout}{140}{Readout.head}\\
+\Cref{thm:successor} & \leanref{Successor}{79}{FilterEasy.fixed}, \leanref{Successor}{36}{Successor.collapse}\\
+\Cref{cor:uniform} & \leanref{FilterSequence}{28}{Simultaneous.uniform\_failure}\\
+Typing proof and \cref{lem:old} & \leanref{Separation}{7}{fixed\_forces}, \leanref{Invariant}{20}{Test.old\_types}\\
+\Cref{prop:block} & \leanref{Types}{168}{CanExtend.explain}, \leanref{Invariant}{41}{exact\_consequence}\\
+\Cref{cor:failure}, both forms & \leanref{Family}{94}{Family.separation}, \leanref{Separation}{70}{all\_readings}\\
+\Cref{cor:failure}, requests & \leanref{Invariant}{52}{Test.unary\_request}, \leanref{Invariant}{66}{Test.original\_request}\\
+\Cref{ex:strict} & \leanref{Invariant}{77}{Test.request\_example}, \leanref{Invariant}{93}{Test.request\_strict}\\
 \Cref{lem:cancel} & \leanref{Fixed}{101}{fixed\_unsolvable}, \leanref{Family}{113}{Family.beta\_iff}\\
-\Cref{prop:select} & \leanref{Sequence}{166}{Sequence.selection}, \leanref{Sequence}{187}{Sequence.general}\\
+\Cref{prop:select} & \leanref{Sequence}{168}{Sequence.selection}, \leanref{Sequence}{189}{Sequence.general}\\
 \Cref{thm:gain} & \leanref{Gain}{218}{Fresh.give\_M}, \leanref{Family}{76}{Family.uniform\_gain}\\
 \Cref{prop:identity} & \leanref{Family}{83}{Family.uniform\_outside}\\
 \Cref{prop:jac} & \leanref{Parallel}{203}{omega\_easy}, \leanref{Fixed}{47}{M\_easy}\\
@@ -1366,8 +1450,8 @@ Equality in every environment & \leanref{FilterTheory}{425}{FilterTheory.eqn\_if
 
 The code defines filter application, generation and interpretation
 independently on principal environments, and proves agreement with
-typing by induction. See \leanref{Filters}{83}{interpretation} and
-\leanref{Filters}{154}{filter\_iff} for the semantic formulation.
+typing by induction. See \leanref{Filters}{92}{interpretation} and
+\leanref{Filters}{167}{filter\_iff} for the semantic formulation.
 For arbitrary environments it verifies the laws in \cref{prop:laws}.
 Typing substitution and its inverse give the congruence and stability
 proofs. In the fresh extension the old names are tagged by
@@ -1391,10 +1475,12 @@ mapping conservatively into the final theory, with every name present
 from some stage on. An increasing conservative chain has this property
 by finiteness of order derivations. Lean checks the predicate in
 \eqref{eq:query} against these tests in
-\leanref{Prior}{198}{Prior.continuous}.
-The results \leanref{Prior}{277}{Prior.consequence} and
-\leanref{Prior}{287}{Prior.sequence} have the same assignment goals as
-the direct proof, given that external hypothesis. Neither the full
+\leanref{Prior}{184}{Prior.continuous}.
+The results \leanref{Prior}{237}{Prior.consequence} and
+\leanref{Prior}{240}{Prior.sequence} give the assignment clauses.
+\leanref{Prior}{244}{Prior.combined} proves the full statement from
+the same premise, using \leanref{Prior}{209}{Prior.heads} for the
+constant functions and again for successor. Neither the full
 ADL theorem nor the identification of its printed definitions with
 this formal interface is a Lean result.
 
@@ -1435,13 +1521,17 @@ From the root of the
 \href{https://github.com/mhenglein/TLCA-19-easiness-simple-easiness}{source repository},
 with the pinned Lean and Lake, Python~3 and Tectonic~0.17.0, run
 \begin{verbatim}
-LEAN_NUM_THREADS=2 python3 scripts/check.py
+LEAN_NUM_THREADS=1 python3 scripts/check.py
 python3 scripts/table.py
 python3 scripts/paper.py
 \end{verbatim}
-The clean run checked 504 source declarations in 29 modules with empty
+The clean run checked 535 source declarations in 30 modules with empty
 axiom lists. Lean's kernel replayed each module and then the root and
-its imports from an empty environment. A separate calculation compares
+its imports from an empty environment. A separate Lean file checks
+the theorem signatures and traces dependencies among project declarations.
+Both proofs use the Scott tests and successor obstruction. The direct
+proof uses the finite labels, the ADL deduction assumes realization,
+and neither proof uses the finite tables. A separate calculation compares
 both tables with the Lean rows and closes the interpreted types under
 intersection and arrow. The paper build uses the editable manuscript
 and its BibTeX database.

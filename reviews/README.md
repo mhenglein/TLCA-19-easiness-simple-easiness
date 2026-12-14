@@ -196,3 +196,42 @@ confirmed it after checking the reduction $(K I)x=I$. Appendix C now
 shows both applications. It also marks closure under conversion of closed
 terms as explicit in our statement. Carraro and Salibra give this property
 in the proof of Theorem 8.3.
+
+## Review of the successor proof, 14 December 2026
+
+Three independent internal readers examined the mathematics, Lean and
+sources. The writer ran the [checks](../results/replay.txt). The reviews
+and the kernel tests address different questions.
+
+- **Mathematics.** A reader derived the Scott successor test and checked the
+  two inclusions for the heads. The negative proof needs a fixed point in
+  beta and an equation with successor only in the starting model. In the
+  extension we retain the arrow typing. The final paper spells out both
+  inversion alternatives without assuming decidable subtyping. It separates
+  the exact-extension condition for closed terms from the unsolvability
+  requirement in the definition of simple easiness.
+- **Lean.** A reader checked the order of the witnesses, the use of arbitrary
+  environments, both atomic conventions, reflection to old types and the
+  separation of the direct and conditional proofs. Following that review the
+  [client tests](../scripts/Contracts.lean) also check `uniform_failure` and
+  `Successor.obstruction`, require `Prior.heads` and `Prior.continuous` on
+  the ADL route and have their own digest in the receipt. In a temporary
+  copy changing $\exists T,Z\,\forall i$ to $\forall i\,\exists T,Z$ failed
+  both signature checks. Excluding `Easy19.Successor` failed the dependency
+  check at `Successor.apply_step`.
+- **Prior work.** The literature reader checked the distinction between
+  a common target, finitely many independent assignments and arbitrary
+  sequences in a specified model class. We credited the application
+  argument, isolated the contribution of ADL and limited the compactness
+  discussion to the class justified by its assumptions. The
+  [source notes](../sources/simultaneous.md) leave priority open.
+- **Final reading.** After the edits, a reader compared the paper, README
+  and research state with the combined statements. The reader confirmed
+  the quantifiers and the new open question. We clarified that the type-gain
+  theorem separately treats $M$ and a common extension for every $C(P)$,
+  that the ADL premise is used twice and that checking signatures leaves
+  external inputs explicit.
+
+The [working revision](../output/pdf/TLCA-19.pdf) retains the two one-atom
+tests and the restricted lower bound. Neither combined proof needs them.
+There has been no external peer review.

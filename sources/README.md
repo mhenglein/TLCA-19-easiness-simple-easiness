@@ -1,8 +1,8 @@
 # Sources and scope of the search
 
-Checked on 13 December 2026. The direct proof uses no downloaded code or library.
-[SHA-256 records](sha256.txt) identify the copies consulted in the local-only cache. The papers are linked
-at their original sites. Build and replay do not require the papers. The cache is excluded from the portable archive.
+Checked on 13 and 14 December 2026. The direct proof uses no downloaded code or library.
+[SHA-256 records](sha256.txt) identify the copies consulted in the local-only cache. The additional 14 December checks used the links below, including indexed text
+where the institutional copy was unavailable. Build and replay do not require the papers. The cache is excluded from the portable archive.
 
 ## Primary texts
 
@@ -14,10 +14,21 @@ at their original sites. Build and replay do not require the papers. The cache i
   of combinatory logic*, LNCS 37 (1975), 213–219. Attribution of the definition and
   the syntactic result for $\Omega$ follows [CS, p. 292](https://www.numdam.org/item/10.1051/ita/2012005.pdf#page=2)
   and the TLCA entry. I did not use the original 1975 proof as an assumption.
+- Giuseppe Jacopini and Marisa Venturini Zilli, [*Equating for Recurrent Terms*,
+  Corollary 6](https://www.wolframcloud.com/obj/combinators/Bibliography/Jacopini-Venturini-Zilli-EquatingforRecurrentTermsofLambdaCalculusandCombinatoryLogic#page=12)
+  (1978 report). They treat application of a head-recurrent term of order zero
+  to arguments, using a constant function to achieve a requested value.
+- Alessandro Berarducci and Benedetto Intrigila, [*Some new results on easy
+  lambda-terms*](https://doi.org/10.1016/0304-3975%2893%2990084-7)
+  (1993, §4, p. 76, [indexed text](https://www.academia.edu/80112873/Some_new_results_on_easy_lambda_terms)).
+  They note that $U\,V$ is easy whenever $U$ is easy, by assigning $K\,M$
+  to $U$. Thus ordinary easiness of the individual fixed points follows
+  by one unfolding. This argument does not address exact type extension.
 - Fabio Alessi and Stefania Lusin, [*Simple Easy Terms*](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/simple-easy.pdf)
   (AL, ITRS 2002, [ENTCS 70(1), 1–18, 2003](https://doi.org/10.1016/S1571-0661%2804%2980487-0)).
   Definitions 1.1–1.2, 1.5–1.6, 2.1–2.2, 3.1–3.3
   and 4.2, Theorems 2.3–2.4, 3.4–3.5 and 4.5, Lemmas 4.3–4.4.
+  Section 5 uses constant functions for iterated self-application.
   Also checked the [workshop version](https://www.doc.ic.ac.uk/~svb/ITRS02/ENTCS/entcs75102.pdf#page=9).
 - Fabio Alessi, Mariangiola Dezani-Ciancaglini and Stefania Lusin,
   [*Intersection types and domain operators*](https://users.dimi.uniud.it/~fabio.alessi/folder/Pubblicazioni/adl.pdf)
@@ -65,9 +76,10 @@ this change. Reflection and preservation are required for every old pair.
   study minimal theories by ultraproducts. Their discussion of easiness distinguishes
   model classes. [Bucciarelli, Carraro, Favro and Salibra (2014)](https://ceur-ws.org/Vol-1231/long4.pdf)
   explicitly discuss failure of filter easiness for the CS class and prove graph
-  easiness for a family of mute terms. Also checked the metadata and abstract
-  for the [subsequent journal article](https://doi.org/10.1016/j.tcs.2015.12.024).
-  The institutional copy of that later article did not download.
+  easiness for a family of mute terms. For the [2016 article](https://doi.org/10.1016/j.tcs.2015.12.024)
+  the institutional download was unavailable. On 14 December we also checked
+  [the indexed text of Theorem 7.9](https://www.academia.edu/94456497/Graph_easy_sets_of_mute_lambda_terms?force_claim_to_highlight=true).
+  For fixed $n$ the members of the set receive a common target in a graph model.
 - [Polonsky and Statman (2022)](https://lmcs.episciences.org/10065) cite CS
   for context in work on the inhabitants of intersection types. Their question
   concerns a different type system and separability of inhabitants.
@@ -115,6 +127,8 @@ the two arguments. These checks do not settle novelty.
 
 The [literature review and derivation](simultaneous.md) explain why the
 assignment theorem follows from ADL Theorems 22 and 27. See also the
-[citation screen](citation-screen.tsv) and [conditional Lean proof](../Easy19/Prior.lean).
-The [direct proof](../Easy19/FilterSequence.lean) constructs a model independently.
-The same-family obstruction to simple easiness is a separate result.
+[citation screen](citation-screen.tsv) and [conditional Lean proof](../Easy19/Prior.lean#L244).
+The [direct proof](../Easy19/FilterSequence.lean#L69) constructs its models independently.
+Both use the [successor argument](../Easy19/Successor.lean#L36) for failure of
+simple easiness. The [review](simultaneous.md#search-record-and-limits) records
+the limits of the priority search.
